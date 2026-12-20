@@ -1,3 +1,19 @@
+--- a/ActionLimits.lean
++++ b/ActionLimits.lean
+@@ -90,11 +90,11 @@
+ theorem signal_limit_ae {s : ℕ → Bits} {r : Bits} (ht : Tendsto s atTop (𝓝 r))
+     {S : ℕ → ℝ → ℝ} {B : ℝ} (hb : ∀ n x, |S n x| ≤ 2*|x|+B)
+     (hg : ∀ x ∉ range p.x, Tendsto (fun n => p.gap (s n) x (S n x)) atTop (𝓝 0))
+-    (μ : Measure ℝ) [NoAtoms μ] :
++    (μ : Measure ℝ) [NullSingletonClass μ] :
+     ∀ᵐ x ∂μ, Tendsto (fun n => S n x) atTop (𝓝 (p.T r x)) := by
+   have hn := ((ties_countable p.Kpos (R (p.d r))).union (countable_range p.x)).measure_zero μ
+   have hall : ∀ᵐ x ∂μ, x ∉ {x | ∃ a b, Opt (p.k^2) (R (p.d r)) x a ∧ Opt (p.k^2) (R (p.d r)) x b ∧ a < b} ∪ range p.x :=
+-    ae_iff.mpr (by simpa only [not_not] using hn)
++    ae_iff.mpr (by simpa only [not_not] using! hn)
+   filter_upwards [hall] with x hx
+   refine p.limit_of_gap ht (fun n => hb n x) (hg x fun h => hx (Or.inr h)) ?_
+   intro w hw
 --- a/Actions.lean
 +++ b/Actions.lean
 @@ -90,9 +90,9 @@
@@ -12,6 +28,17 @@
    rw [intervalIntegral.integral_const,smul_eq_mul] at h1 h2
    unfold average
    exact ⟨(le_div_iff₀ ht).mpr (by linarith),(div_le_iff₀ ht).mpr (by linarith)⟩
+--- a/Bootstrap.lean
++++ b/Bootstrap.lean
+@@ -33,7 +33,7 @@
+       Real.sqrt ((4.32162-2*B)*1e-23/0.019)^2 := by
+     rw [Real.sq_sqrt ht,le_div_iff₀ (by norm_num)]
+     linarith
+-  simpa only [add_sub_cancel] using
++  simpa only [add_sub_cancel] using!
+     triangle _ _ _ _ _ _ (by norm_num : (0:ℝ) ≤ 5.1e-13) (Real.sqrt_nonneg _)
+       shift_size.le hu
+ 
 --- a/Bridge.lean
 +++ b/Bridge.lean
 @@ -24,7 +24,7 @@
@@ -32,6 +59,25 @@
    exact (Real.le_log_iff_exp_le (Zpos μ y)).mp (by linarith)
  
  theorem normalized_floor (hi : Integrable (fun u : ℝ => u^2) μ)
+--- a/Centering.lean
++++ b/Centering.lean
+@@ -11,6 +11,7 @@
+ open MeasureTheory ProbabilityTheory Set Filter
+ noncomputable section
+ namespace Wits.Gaussian.Parameters
++set_option backward.isDefEq.respectTransparency false
+ set_option maxHeartbeats 1050000
+ variable (p : Parameters) {S h : ℝ → ℝ}
+ 
+@@ -19,7 +20,7 @@
+     unfold source
+     rw [gaussianReal_map_const_mul]
+     norm_num
+-  have he' := integral_map (μ := p.source) (measurable_const.mul measurable_id :
++  have he' := integral_map (φ := fun x : ℝ => (-1:ℝ)*x) (μ := p.source) (measurable_const.mul measurable_id :
+     Measurable (fun x : ℝ => (-1:ℝ)*x)).aemeasurable
+     (measurable_id.aestronglyMeasurable (f := id))
+   rw [he] at he'
 --- a/Channel.lean
 +++ b/Channel.lean
 @@ -47,7 +47,7 @@
@@ -43,6 +89,58 @@
      hg.aestronglyMeasurable
    unfold noise at e
    rw [gaussianReal_map_const_add,zero_add,integral_gaussianReal_eq_integral_smul one_ne_zero] at e
+--- a/CoefficientBounds.lean
++++ b/CoefficientBounds.lean
+@@ -76,7 +76,6 @@
+     ((N:ℝ)+1)
+   convert (h1.add h2).mul_right ((1/2:ℝ)^(N+1)) using 1
+   · funext i
+-    dsimp
+     push_cast
+     rw [pow_add _ i]
+     ring
+--- a/Comparison.lean
++++ b/Comparison.lean
+@@ -25,7 +25,7 @@
+ namespace Parameters
+ variable (p : Parameters)
+ def source := gaussianReal 0 (⟨p.σ^2,sq_nonneg _⟩ : ℝ≥0)
+-instance : IsProbabilityMeasure p.source := by unfold source; infer_instance
++instance : IsProbabilityMeasure p.source := by unfold source; exact ProbabilityTheory.instIsProbabilityMeasureGaussianReal _ _
+ theorem Kpos : 0 < p.k^2 := sq_pos_of_pos p.hk
+ theorem Vpos : (⟨p.σ^2,sq_nonneg _⟩ : ℝ≥0) ≠ 0 :=
+   fun h => (sq_pos_of_pos p.hs).ne' (congrArg (fun v : ℝ≥0 => (v:ℝ)) h)
+@@ -49,7 +49,7 @@
+     apply (R_zero (by have := p.hs; positivity) (trial_bound p.hs a)).trans
+     unfold D
+     have := p.hk
+-    field_simp
++    field_simp <;> exact le_rfl
+   points := p.x
+ 
+ def F := p.family.tests.total
+@@ -98,7 +98,7 @@
+     (hc : p.cost S h ≤ p.k^2*p.σ^2) :
+     ∃ r, p.d r = post (p.source.map S) ∧ p.F r = p.cost (p.T r) (p.d r) ∧
+       p.F r ≤ p.cost S (post (p.source.map S)) ∧ p.cost S (post (p.source.map S)) ≤ p.cost S h := by
+-  letI : IsProbabilityMeasure (p.source.map S) := isProbabilityMeasure_map ha.sig.aemeasurable
++  letI : IsProbabilityMeasure (p.source.map S) := (Measure.isProbabilityMeasure_map_iff ha.sig.aemeasurable).mpr inferInstance
+   obtain ⟨a,he⟩ := represent_receiver (signal_moment p.source_moment.1 ha).2.1 (p.signal_norm ha hc)
+   obtain ⟨r,hr,_,hf⟩ := p.family.tests.joint_representation a
+   have hd : p.d r = post (p.source.map S) := by rw [d,hr,he]
+--- a/DensityLimits.lean
++++ b/DensityLimits.lean
+@@ -117,8 +117,8 @@
+     Loc (fun n => deriv (density (μ.map (S n)))) (deriv (density (μ.map T))) ∧
+     Loc (fun n => post (μ.map (S n))) (post (μ.map T)) ∧
+     Loc (fun n => deriv (post (μ.map (S n)))) (deriv (post (μ.map T))) := by
+-  letI : IsProbabilityMeasure (μ.map T) := isProbabilityMeasure_map ht.aemeasurable
+-  letI (n) : IsProbabilityMeasure (μ.map (S n)) := isProbabilityMeasure_map (hs n).aemeasurable
++  letI : IsProbabilityMeasure (μ.map T) := (Measure.isProbabilityMeasure_map_iff ht.aemeasurable).mpr inferInstance
++  letI instMap (n : ℕ) : IsProbabilityMeasure (μ.map (S n)) := (Measure.isProbabilityMeasure_map_iff (hs n).aemeasurable).mpr inferInstance
+   obtain ⟨hz,hm,hq⟩ := three_moments hs ht ha
+   have hp : Moving (fun n => post (μ.map (S n))) (post (μ.map T)) :=
+     fun k hk y x hy => (hm k hk y x hy).div (hz k hk y x hy) (Zpos _ _).ne'
 --- a/Entire.lean
 +++ b/Entire.lean
 @@ -58,7 +58,7 @@
@@ -147,6 +245,40 @@
  
  theorem prior_bound (hm : Integrable (fun u : ℝ => u) μ)
      (hq : Integrable (fun u => u^2) μ) (y : ℝ) :
+--- a/JointLoss.lean
++++ b/JointLoss.lean
+@@ -109,7 +109,7 @@
+   have hp : 0 < K := p.Kpos
+   have hA : 0 ≤ A := by unfold A; positivity
+   have hB : 0 ≤ B := by unfold B; positivity
+-  have ht : 6/K*(K*A) = 6*A := by field_simp;ring
++  have ht : 6/K*(K*A) = 6*A := by field_simp <;> ring
+   rw [add_mul (6/K) 4,mul_add (6/K) (K*A),ht,mul_add (4:ℝ) (K*A)]
+   exact add_le_add (le_add_of_nonneg_right (by positivity)) (le_add_of_nonneg_left (by positivity))
+ end Parameters
+--- a/JointSeries.lean
++++ b/JointSeries.lean
+@@ -31,7 +31,7 @@
+       (show ‖(1/2:ℝ)‖ < 1 by norm_num)
+   have hg := (hs.add (summable_geometric_of_lt_one (r := (1/2:ℝ))
+     (by norm_num) (by norm_num))).mul_left (scale σ)
+-  apply Summable.of_norm_bounded_eventually _ hg
++  apply Summable.of_norm_bounded_eventually hg
+   rw [Nat.cofinite_eq_atTop]
+   obtain ⟨m,h⟩ := exists_nat_gt (4*M)
+   filter_upwards [eventually_ge_atTop (m*m),eventually_ge_atTop 1] with n hn hn'
+@@ -79,9 +79,9 @@
+   have hs := seriesBound_sum σ hm
+   have hd := hasDerivAt_tsum_of_isPreconnected (g := fun n x => terms σ a n * x^n)
+     (g' := pd σ a) hs isOpen_Ioo (convex_Ioo (-M) M).isPreconnected
+-    (fun n x _ => by simpa only [pd,mul_one] using (((hasDerivAt_id' x).pow n).const_mul (terms σ a n)))
++    (fun n x _ => by simpa only [pd,mul_one] using! (((hasDerivAt_id' x).pow n).const_mul (terms σ a n)))
+     (fun n _ hx => (both_bounds σ a n hm (abs_lt.mpr hx).le).2) hi
+-    (Summable.of_norm_bounded _ hs fun n => (both_bounds σ a n hm h.le).1) hi
++    (Summable.of_norm_bounded hs fun n => (both_bounds σ a n hm h.le).1) hi
+   rw [show P σ a = _ from funext (P_sum σ a)]
+   exact hd.deriv
+ 
 --- a/Model.lean
 +++ b/Model.lean
 @@ -2,6 +2,7 @@
@@ -183,6 +315,98 @@
      (hk : 0 < K) (hT : ∀ x, Opt K R x (T x))
      (hi : Integrable (fun x => row K R x (S x)) μ)
      (ht : Integrable (fun x => row K R x (T x)) μ)
+--- a/Moments.lean
++++ b/Moments.lean
+@@ -35,10 +35,10 @@
+     convert (WD z 0).const_mul unitFactor using 1
+     ring
+   have hu (z : ℝ) : HasDerivAt (fun x => x^(n+1)) (((n:ℝ)+1)*z^n) z := by
+-    simpa using (hasDerivAt_id' z).pow (n+1)
++    simpa using! (hasDerivAt_id' z).pow (n+1)
+   have q (z : ℝ) : z^(n+1)*(-z * v z) = -(z^(n+2)*v z) := by ring
+   have q' (z : ℝ) : ((n:ℝ)+1)*z^n*v z = ((n:ℝ)+1)*(z^n*v z) := by ring
+-  have h := integral_mul_deriv_eq_deriv_mul_of_integrable hu hv
++  have h := integral_mul_deriv_eq_deriv_mul_of_integrable (fun x _ => hu x) (fun x _ => hv x)
+     (by simp only [Pi.mul_def,q];exact (normal_int (n+2)).neg)
+     (by simp only [Pi.mul_def,q']; exact (normal_int n).const_mul _) (normal_int (n+1))
+   simp_rw [q,q',integral_neg,integral_const_mul,neg_inj] at h
+--- a/NearActions.lean
++++ b/NearActions.lean
+@@ -32,7 +32,7 @@
+     {x : ℕ → ℝ} {v : ℝ} (hx : Tendsto x atTop (𝓝 v)) (z : ℝ) :
+     Tendsto (fun n => p.d (s n) (x n+z)) atTop (𝓝 (p.d r (v+z))) := by
+   have h := (p.d_joint.tendsto (r,v+z)).comp (ht.prodMk_nhds (hx.add_const z))
+-  simpa only [Function.comp_apply] using h
++  simpa only [Function.comp_apply] using! h
+ 
+ theorem near_pairs {s : ℕ → Bits} {r : Bits} (ht : Tendsto s atTop (𝓝 r))
+     {S h : ℕ → ℝ → ℝ}
+--- a/Optimality.lean
++++ b/Optimality.lean
+@@ -28,7 +28,7 @@
+     ∃ T, (∀ x, Last K (R d) x (T x)) ∧ Admissible μ T d ∧
+       (∫ x, row K (R d) x (S x) - row K (R d) x (T x) ∂μ) ≤ J μ K S d - Jstar μ K := by
+   let d := post (μ.map S)
+-  letI : IsProbabilityMeasure (μ.map S) := isProbabilityMeasure_map ha.sig.aemeasurable
++  letI : IsProbabilityMeasure (μ.map S) := (Measure.isProbabilityMeasure_map_iff ha.sig.aemeasurable).mpr inferInstance
+   have hi := (signal_moment hx ha).2.1
+   obtain ⟨T,hm,ht,_⟩ := posterior_selector hi hk
+   have hh := fitted_admissible hx ha
+@@ -87,7 +87,7 @@
+ 
+ namespace Parameters
+ variable (p : Parameters)
+-instance : NoAtoms p.source :=
++instance : NullSingletonClass p.source :=
+   ⟨fun x => gaussianReal_absolutelyContinuous 0 p.Vpos (measure_singleton x)⟩
+ 
+ theorem exact_optimal_rep {S h : ℝ → ℝ} (ha : Admissible p.source S h)
+--- a/PolynomialMesh.lean
++++ b/PolynomialMesh.lean
+@@ -78,7 +78,7 @@
+     |floorP σ y-floorP σ z| ≤ (2*m)*|y-z| := by
+   have hd (x : ℝ) : HasDerivAt (floorP σ) (floorP σ x * (-(2*x))) x := by
+     have he := (((((hasDerivAt_id' x).pow 2).neg).sub_const (4*(σ+1)^2)).exp).const_mul (1/4:ℝ)
+-    simpa only [floorP,Nat.reduceSub,pow_one,mul_one,mul_assoc,Nat.cast_ofNat] using he
++    simpa only [floorP,Nat.reduceSub,pow_one,mul_one,mul_assoc,Nat.cast_ofNat] using! he
+   apply mv hd _ hy hz
+   intro x hx
+   have hl : floorP σ x ≤ 1 := by
+--- a/PolynomialReceiver.lean
++++ b/PolynomialReceiver.lean
+@@ -35,12 +35,12 @@
+     HasDerivAt (poly σ N r) (dpoly σ N r y) y ∧
+     HasDerivAt (dpoly σ N r) (ddpoly σ N r y) y := by
+   constructor
+-  · apply HasDerivAt.sum (A := fun j z => terms σ (kept N r) j*z^j)
++  · apply HasDerivAt.fun_sum (A := fun j z => terms σ (kept N r) j*z^j)
+     intro j _
+-    simpa only [mul_one] using (((hasDerivAt_id' y).pow j).const_mul (terms σ (kept N r) j))
+-  apply HasDerivAt.sum (A := fun j z => terms σ (kept N r) j*((j:ℝ)*z^(j-1)))
++    simpa only [mul_one] using! (((hasDerivAt_id' y).pow j).const_mul (terms σ (kept N r) j))
++  apply HasDerivAt.fun_sum (A := fun j z => terms σ (kept N r) j*((j:ℝ)*z^(j-1)))
+   intro j _
+-  simpa only [mul_one] using ((((hasDerivAt_id' y).pow (j-1)).const_mul
++  simpa only [mul_one] using! ((((hasDerivAt_id' y).pow (j-1)).const_mul
+     (j:ℝ)).const_mul (terms σ (kept N r) j))
+ 
+ theorem polynomial_error {m N : ℕ} (hm : 0 < m) (hN : 100*m^2 ≤ N)
+@@ -56,13 +56,13 @@
+       rw [abs_pow]
+       exact (pow_le_pow_left₀ (abs_nonneg _) hy n).trans
+         (le_mul_of_one_le_left (by positivity) (by exact_mod_cast hn))
+-    exact Summable.of_norm_bounded _ hs fun n => (both_bounds σ (profile r) _ h1 hy).1
++    exact Summable.of_norm_bounded hs fun n => (both_bounds σ (profile r) _ h1 hy).1
+   apply series_error hm hN σ r (fun n => (n:ℝ)*y^(n-1))
+   · intro n _
+     rw [abs_mul,abs_pow,abs_of_nonneg (Nat.cast_nonneg _)]
+     exact mul_le_mul_of_nonneg_left ((pow_le_pow_left₀ (abs_nonneg _) hy _).trans
+       (pow_le_pow_right₀ h1 (by omega))) (by positivity)
+-  exact Summable.of_norm_bounded _ hs fun n => (both_bounds σ (profile r) _ h1 hy).2
++  exact Summable.of_norm_bounded hs fun n => (both_bounds σ (profile r) _ h1 hy).2
+ 
+ theorem uniform_receiver {m N : ℕ} (hm : 0 < m) (hN : 100*m^2 ≤ N)
+     {σ : ℝ} (hs : 0 < σ) (r : Bits) {y : ℝ} (hy : |y| ≤ m) :
 --- a/Posterior.lean
 +++ b/Posterior.lean
 @@ -28,6 +28,7 @@
@@ -277,6 +501,26 @@
    unfold J
    rw [(law_risk ha).2,(law_risk (fitted_admissible hx ha)).2,add_right_inj,
      equality_iff ha.recv (law_risk ha).1]
+--- a/RiskJet.lean
++++ b/RiskJet.lean
+@@ -69,7 +69,7 @@
+     (.of_forall fun y => riskD_bound hb hg (by simp))
+   refine (hasDerivAt_integral_of_dominated_loc_of_deriv_le (μ := volume)
+     (F := riskD h) (F' := riskDD h) (bound := fun y => 6*riskMaj B v y)
+-    (by norm_num : (0:ℝ)<1) (.of_forall fun t => (h1 t).aestronglyMeasurable)
++    (Metric.ball_mem_nhds v (by norm_num : (0:ℝ)<1)) (.of_forall fun t => (h1 t).aestronglyMeasurable)
+     hi (by apply Continuous.aestronglyMeasurable; unfold riskDD W; fun_prop)
+     (.of_forall fun y t ht => riskDD_bound hb hg (by simpa [Metric.mem_ball,Real.dist_eq] using ht))
+     ((riskMaj_int B v).const_mul 6) ?_).2
+@@ -78,7 +78,7 @@
+   have hd₂ := (hasDerivAt_id' t).const_sub y
+   unfold riskD riskDD
+   convert ((hd₁.const_mul 2).mul (WD t y)).add ((hd₁.pow 2).mul (hd₂.mul (WD t y))) using 1
+-  ring
++  simp only [Pi.pow_apply, Pi.mul_apply] <;> ring
+ 
+ namespace Parameters
+ variable (p : Parameters)
 --- a/RiskModel.lean
 +++ b/RiskModel.lean
 @@ -89,7 +89,7 @@
@@ -288,6 +532,103 @@
      (a : Profile) (S : ℝ → ℝ) (hs : f.feasible a S) :
      f.best a S ↔ ∃ r, profile r = a ∧ S =ᵐ[f.μ] f.signal a ∧ ∀ q, d.pass q r := by
    constructor
+--- a/SharedObservation.lean
++++ b/SharedObservation.lean
+@@ -46,7 +46,7 @@
+   have he (x : ℝ) : (∫ z, diffSq S h d (x,z) ∂noise) = ∫ y, f x y := by
+     have hr := translated (S x) (measurable_const.sub (hu.sub hv) :
+       Measurable (fun y => S x-(h y-d y)))
+-    simpa only [R,sub_sub_cancel,f,diffSq,executed,noise] using hr
++    simpa only [Pi.sub_apply,R,sub_sub_cancel,f,diffSq,executed,noise] using hr
+   rw [integral_prod _ (diffSq_int hh hd)]
+   simp_rw [he]
+   rw [integral_integral_swap hi]
+--- a/SmallLoss.lean
++++ b/SmallLoss.lean
+@@ -21,13 +21,14 @@
+     ∃ k : ℕ → ℕ, StrictMono k ∧ ∀ᵐ x ∂μ, Tendsto (fun n => f (k n) x) atTop (𝓝 0) := by
+   apply TendstoInMeasure.exists_seq_tendsto_ae (g := (0 : Ω → ℝ)) (f := f) (μ := μ)
+   refine tendstoInMeasure_of_tendsto_eLpNorm (p := 1) one_ne_zero
+-    (fun n => (hi n).aestronglyMeasurable) aestronglyMeasurable_zero ?_
++    ?_
+   have h := (ENNReal.tendsto_ofReal ht)
+   rw [ENNReal.ofReal_zero] at h
+   apply h.congr'
+   filter_upwards with n
+   rw [sub_zero,eLpNorm_one_eq_lintegral_enorm,← ofReal_integral_norm_eq_lintegral_enorm (hi n)]
+   simp_rw [Real.norm_eq_abs,abs_of_nonneg (hn n _)]
++  exact (hi n).aestronglyMeasurable
+ 
+ theorem vanishing_integral {Ω : Type} [MeasurableSpace Ω] {μ : Measure Ω}
+     {f g : ℕ → Ω → ℝ} {b : Ω → ℝ}
+@@ -92,7 +93,7 @@
+ theorem optimal_receiver {r : Bits} (ho : p.cost (p.T r) (p.d r) = p.optimum) :
+     p.d r = post (p.source.map (p.T r)) := by
+   have ha := (p.decoded r).1
+-  letI : IsProbabilityMeasure (p.source.map (p.T r)) := isProbabilityMeasure_map ha.sig.aemeasurable
++  letI : IsProbabilityMeasure (p.source.map (p.T r)) := (Measure.isProbabilityMeasure_map_iff ha.sig.aemeasurable).mpr inferInstance
+   apply (Continuous.ae_eq_iff_eq volume (trial_cont p.σ (profile r)) (post_cont _)).mp
+   apply (refit_eq p.source_moment.1 ha (p.k^2)).mp
+   exact le_antisymm (ho.le.trans (cost_lower p.Kpos (fitted_admissible p.source_moment.1 ha)))
+--- a/Smoothing.lean
++++ b/Smoothing.lean
+@@ -91,7 +91,7 @@
+   rw [he]
+   apply HasDerivAt.const_mul
+   refine (hasDerivAt_integral_of_dominated_loc_of_deriv_le (μ := volume)
+-    (F := f) (F' := riskD h) (bound := riskMaj B v) (by norm_num : (0:ℝ) < 1)
++    (F := f) (F' := riskD h) (bound := riskMaj B v) (Metric.ball_mem_nhds v (by norm_num : (0:ℝ) < 1))
+     (.of_forall fun t => by apply Continuous.aestronglyMeasurable; unfold f W; fun_prop)
+     hi (by apply Continuous.aestronglyMeasurable; unfold riskD W; fun_prop)
+     (.of_forall fun y t ht => riskD_bound hb hg (by simpa [Metric.mem_ball,Real.dist_eq] using ht))
+@@ -99,7 +99,7 @@
+   refine .of_forall fun y t _ => ?_
+   unfold riskD f
+   convert ((((hasDerivAt_id' t).sub_const (h y)).pow 2).mul (WD t y)) using 1
+-  ring
++  simp only [Pi.pow_apply] <;> ring
+ 
+ theorem risk_smooth {h : ℝ → ℝ} {B : ℝ} (hd : Continuous h) (hb : 0 ≤ B)
+     (hg : ∀ y, |h y| ≤ 2*|y|+B) : Differentiable ℝ (R h) :=
+--- a/Strictness.lean
++++ b/Strictness.lean
+@@ -61,7 +61,6 @@
+   obtain ⟨r,_,he⟩ := p.exact_optimal_rep ha ho
+   refine (measure_congr ?_).trans ((hc.preimage (p.strict_decoded r).injective).measure_zero p.source)
+   filter_upwards [he.1] with x hx
+-  apply propext
+   change S x ∈ C ↔ p.T r x ∈ C
+   rw [hx]
+ 
+--- a/Transport.lean
++++ b/Transport.lean
+@@ -59,7 +59,7 @@
+ 
+ theorem shift (u : ℝ) (hg : Measurable g) :
+     (∫ z, g (u+z) ∂noise) = ∫ y, g y * gaussianPDFReal u 1 y := by
+-  have e := integral_map (μ := noise) (measurable_const.add measurable_id :
++  have e := integral_map (φ := fun z : ℝ => u+z) (μ := noise) (measurable_const.add measurable_id :
+     Measurable (fun z : ℝ => u+z)).aemeasurable hg.aestronglyMeasurable
+   unfold noise at e
+   rw [gaussianReal_map_const_add,zero_add,integral_gaussianReal_eq_integral_smul one_ne_zero] at e
+@@ -67,7 +67,7 @@
+ 
+ theorem shift_iff (u : ℝ) (hg : Measurable g) :
+     Integrable (fun z => g (u+z)) noise ↔ Integrable (fun y => g y * gaussianPDFReal u 1 y) := by
+-  have he := integrable_map_measure (μ := noise) hg.aestronglyMeasurable
++  have he := integrable_map_measure (f := fun z : ℝ => u+z) (μ := noise) hg.aestronglyMeasurable
+     (measurable_const.add measurable_id : Measurable (fun z : ℝ => u+z)).aemeasurable
+   unfold noise at he ⊢
+   rw [gaussianReal_map_const_add,zero_add,gaussianReal_of_var_ne_zero _ one_ne_zero,
+@@ -130,7 +130,7 @@
+   have hd : Integrable (fun y => g y * den μ U y) := by
+     apply hi.mono' (hg.mul (mden μ h)).aestronglyMeasurable
+     filter_upwards [hb] with y hy
+-    rw [Real.norm_eq_abs,abs_of_nonneg (mul_nonneg (hn y)
++    rw [Pi.mul_apply,Real.norm_eq_abs,abs_of_nonneg (mul_nonneg (hn y)
+       (show 0 ≤ den μ U y from integral_nonneg fun x => (kp U y x).le))]
+     exact hy
+   have hp := (obs_iff h hg hn).mpr hd
 --- a/Trial.lean
 +++ b/Trial.lean
 @@ -35,7 +35,7 @@
@@ -308,3 +649,33 @@
    linarith
  
  variable {μ : Measure ℝ} [IsProbabilityMeasure μ] {σ : ℝ}
+--- a/Variation.lean
++++ b/Variation.lean
+@@ -29,7 +29,7 @@
+     f 0 + deriv f 0 + c/2 ≤ f 1 := by
+   have hi := increasing (f := fun t => deriv f t - c*t) (g := fun t => deriv (deriv f) t - c)
+     (fun t ht => by
+-      simpa using (hc t ht).2.1.hasDerivAt.sub ((hasDerivAt_id' t).const_mul c))
++      simpa using! (hc t ht).2.1.hasDerivAt.sub ((hasDerivAt_id' t).const_mul c))
+     (fun t ht => sub_nonneg.mpr (hc t ht).2.2)
+   have h₀ := left_mem_Icc.mpr (show (0:ℝ) ≤ 1 by norm_num)
+   have h₁ := right_mem_Icc.mpr (show (0:ℝ) ≤ 1 by norm_num)
+@@ -63,16 +63,14 @@
+       (g := fun t => (deriv (deriv j) (U t)-c)*(s-d)^2)
+       (fun t ht => by
+         have h := ((hd t ht).2.1.hasDerivAt.comp t (hu t)).mul_const (s-d)
+-        convert h.sub ((hasDerivAt_id' t).const_mul (c*(s-d)^2)) using 1
+-        ring)
++        convert h.sub ((hasDerivAt_id' t).const_mul (c*(s-d)^2)) using 1 <;> first | rfl | ring)
+       (fun t ht => mul_nonneg (sub_nonneg.mpr (hd t ht).2.2) (sq_nonneg _))
+   have hf := increasing
+       (f := fun t => j (U t) - deriv j d*(s-d)*t - c/2*(s-d)^2*t^2)
+       (g := fun t => deriv j (U t)*(s-d) - deriv j d*(s-d) - c*(s-d)^2*t)
+       (fun t ht => by
+         convert ((hi t ht).sub ((hasDerivAt_id' t).const_mul (deriv j d*(s-d)))).sub
+-          (((hasDerivAt_id' t).pow 2).const_mul (c/2*(s-d)^2)) using 1
+-        ring)
++          (((hasDerivAt_id' t).pow 2).const_mul (c/2*(s-d)^2)) using 1 <;> first | rfl | ring)
+       (fun t ht => by
+         have hl := hv h₀ ht ht.1
+         dsimp only at hl ⊢

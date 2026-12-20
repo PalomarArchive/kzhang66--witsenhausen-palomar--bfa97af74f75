@@ -17,3 +17,18 @@ The script retrieves the published pieces from one fixed Git revision. It verifi
 | all | 12,166 | 12,171 |
 
 Generation adjusts module visibility and import paths. Two long numerical tables are split between declarations in the full copy. The compatibility patch records further Mathlib API and tactic changes separately. In particular, the old singletons-have-measure-zero hypothesis is named NullSingletonClass in the target Mathlib. The generated files are migration inputs. The table counts files, not successful builds or registered declarations.
+
+## Full migration scope
+
+The first intended submission combines Theorem 3.1 with its all-optimal-pairs corollary. The selection comparison is an internal migration test. The full migration includes all modules in the v14 archive, including the appendix and inline proofs, plus the supplement. [results.tsv](results.tsv) lists the 28 original indexed declarations under the current numbering and the four supplement declarations. This index does not enumerate every supporting lemma.
+
+For the entire source set, run from the repository root in a fresh checkout:
+
+```sh
+python3 scripts/prepare.py --scope all --out Port
+git apply --directory=Port scripts/compatibility.patch
+git apply --directory=Port scripts/numerical.patch
+python3 scripts/targets.py Port
+```
+
+The last command generates RegistrationChecks.lean with type and axiom queries for the 32 declarations. It also works on narrower scopes and selects only modules present there. The numerical patch applies to the full scope only. Patches record the migration work to date. A clean build and comparison against the original types are required before submitting a result. Items labelled 6.1-conditional retain the hypotheses in their statements. The numerical upper bound and the weaker unconditional lower bound have their own entries.
