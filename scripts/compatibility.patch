@@ -343,6 +343,16 @@
        (μ := μ) (.of_forall (complexW_bound z))
    rw [normalZ,norm_div,Complex.norm_real,Real.norm_eq_abs,abs_of_pos (Zpos μ 0),div_eq_mul_inv,mul_comm]
    exact mul_le_mul (hz.trans (by unfold scale; linarith [Real.exp_pos (2*σ^2)]))
+--- a/ExpBounds.lean
++++ b/ExpBounds.lean
+@@ -50,6 +50,6 @@
+   have h6 : u^2/δ ≤ (n:ℚ) :=
+     (Nat.le_ceil _).trans (Nat.cast_le.mpr (Nat.le_succ _))
+   have h7 : (u:ℝ)^2 ≤ (n:ℝ)*δ := by exact_mod_cast (div_le_iff₀ hd).mp h6
+-  rw [show (n:ℝ)*y^2 = (u:ℝ)^2/n by unfold y;field_simp;ring,div_le_iff₀ hpos,mul_comm]
++  rw [show (n:ℝ)*y^2 = (u:ℝ)^2/n by unfold y;field_simp,div_le_iff₀ hpos,mul_comm]
+   exact h7
+ end Wits.Gaussian.Quad
 --- a/FullSequence.lean
 +++ b/FullSequence.lean
 @@ -25,7 +25,7 @@
@@ -807,6 +817,27 @@
    have hb := (p.seed_cost hs hh hprod).2
    rw [← hm,integral_map (ha.prodMk hx).aemeasurable hv.aestronglyMeasurable] at hb
    exact hb
+--- a/RationalCutoffs.lean
++++ b/RationalCutoffs.lean
+@@ -29,7 +29,7 @@
+     (∫ z, |z|^1 ∂noise) ≤ 2 := by
+   have hi (i : ℕ) : Integrable (fun z : ℝ => |z|^i) noise := by
+     simpa only [abs_pow] using (Transfer.noise_int i).abs
+-  have h2 : (∫ z, |z|^2 ∂noise) = 1 := by simpa only [sq_abs] using unit_second.2
++  have h2 : (∫ z, |z|^2 ∂noise) = 1 := by simpa only [sq_abs, noise] using unit_second.2
+   have h4 : (∫ z, |z|^4 ∂noise) = 3 := by
+     simpa only [show (4:ℕ) = 2*2 by decide,pow_mul,sq_abs] using Transfer.noise_four
+   have h (n : ℕ) : (∫ z, |z|^n ∂noise) ≤ (∫ z, |z|^(n+1) ∂noise) + 1 := by
+--- a/RationalDecay.lean
++++ b/RationalDecay.lean
+@@ -23,7 +23,6 @@
+   have hd : (0:ℝ) < (denomQ σ:ℝ) := by unfold denomQ;push_cast;positivity
+   have hl := Real.log_pos (by norm_num : (1:ℝ) < 2)
+   refine slow_decay (div_pos hl hd) (hf.mul (Slow.constant 2)) (.of_forall fun i => ?_)
+-  dsimp
+   rw [decayQ_cast,pow_decay,mul_assoc]
+   apply mul_le_mul_of_nonneg_left _ (h i)
+   conv_rhs => lhs;rw [← Real.exp_log (by norm_num : (0:ℝ) < 2)]
 --- a/RationalGrid.lean
 +++ b/RationalGrid.lean
 @@ -44,7 +44,7 @@
@@ -829,6 +860,39 @@
      exact mem_prior.mpr (.inl (by rw [size_nat];omega))
    rw [Finset.card_range] at h
    unfold index
+--- a/RationalTail.lean
++++ b/RationalTail.lean
+@@ -43,11 +43,11 @@
+   apply effective_tail p.Vpos hi p.Kpos.le (by positivity : 0 < (3+2*(p.σ+1))^2)
+     (p.srcTail m) (p.source_tail_nn _)
+   · intro x hx
+-    exact indicator_of_not_mem (show x ∉ {y : ℝ | (m:ℝ)/8 < |y|} from not_lt.mpr hx) _
++    exact indicator_of_notMem (show x ∉ {y : ℝ | (m:ℝ)/8 < |y|} from not_lt.mpr hx) _
+   intro x
+   by_cases h : (m:ℝ)/8 < |x|
+   · rw [srcTail,indicator_of_mem (show x ∈ {y : ℝ | (m:ℝ)/8 < |y|} from h)]
+-  rw [srcTail,indicator_of_not_mem (show x ∉ {y : ℝ | (m:ℝ)/8 < |y|} from h)]
++  rw [srcTail,indicator_of_notMem (show x ∉ {y : ℝ | (m:ℝ)/8 < |y|} from h)]
+   positivity
+ 
+ theorem noise_test {σ : ℚ} (hs : 0 < σ) (m : ℕ) :
+@@ -64,7 +64,7 @@
+       2*(2*((σ:ℝ)+1)+2)^2)*(1/2:ℝ)^(exponentQ σ m) = _ by simp))
+   apply hh
+   · intro z hz
+-    exact indicator_of_not_mem (show z ∉ {y : ℝ | (m:ℝ)/2 < |y|} from
++    exact indicator_of_notMem (show z ∉ {y : ℝ | (m:ℝ)/2 < |y|} from
+       not_lt.mpr (show |z| ≤ (m:ℝ)/2 by linarith [abs_nonneg z])) _
+   intro z
+   by_cases h : (m:ℝ)/2 < |z|
+@@ -72,6 +72,6 @@
+     apply (pow_le_pow_left₀ (by unfold Cutoff.W;positivity : 0 ≤ Cutoff.W m ((σ:ℝ)+1) z)
+       (by unfold Cutoff.W;linarith : Cutoff.W m ((σ:ℝ)+1) z ≤ 8*|z|+(2*((σ:ℝ)+1)+2)) 2).trans
+     linarith only [sq_nonneg (8*|z|-(2*((σ:ℝ)+1)+2)),sq_abs z]
+-  rw [tail,indicator_of_not_mem (show z ∉ {y : ℝ | (m:ℝ)/2 < |y|} from h)]
++  rw [tail,indicator_of_notMem (show z ∉ {y : ℝ | (m:ℝ)/2 < |y|} from h)]
+   positivity
+ end Wits.Gaussian.Quad
 --- a/ReceiverCost.lean
 +++ b/ReceiverCost.lean
 @@ -19,7 +19,7 @@
@@ -904,6 +968,17 @@
      (a : Profile) (S : ℝ → ℝ) (hs : f.feasible a S) :
      f.best a S ↔ ∃ r, profile r = a ∧ S =ᵐ[f.μ] f.signal a ∧ ∀ q, d.pass q r := by
    constructor
+--- a/ScaledPolynomials.lean
++++ b/ScaledPolynomials.lean
+@@ -35,7 +35,7 @@
+     unfold scale sExp
+     push_cast
+     rw [Real.exp_neg]
+-    field_simp;ring
++    field_simp
+   rw [mul_add,h,qP,Rat.cast_sum,Finset.mul_sum,poly,Finset.sum_range_succ',terms,pow_zero,one_mul,add_comm]
+   congr 1
+   refine Finset.sum_congr rfl ?_
 --- a/SharedObservation.lean
 +++ b/SharedObservation.lean
 @@ -46,7 +46,7 @@
