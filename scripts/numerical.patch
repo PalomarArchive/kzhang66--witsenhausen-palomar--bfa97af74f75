@@ -83,6 +83,281 @@
  
  theorem division_error (W c d L : ℕ) {U2 D : ℝ} (hu : 0 < U2) (hd : 0 < D)
      (hs : 0 ≤ (L:ℝ)/(U2*D^2) - (((c:ℝ)-d)/(U2*D))^2 / ((W:ℝ)/U2)) :
+--- a/V14ConvK00.lean
++++ b/V14ConvK00.lean
+@@ -2,6 +2,8 @@
+ Source revision f0e003c66effc42237cb3acd7bde676f989f5a29. Original proofs archived separately.
+ This copy is for toolchain compatibility and statement comparison. -/
+ module
++public import Lean.Elab.Term
++public meta import V14ConvImpulse
+ public import Mathlib.Lean.Expr.Basic
+ public import V14ConvImpulse
+ 
+--- a/V14ConvK01.lean
++++ b/V14ConvK01.lean
+@@ -2,6 +2,8 @@
+ Source revision f0e003c66effc42237cb3acd7bde676f989f5a29. Original proofs archived separately.
+ This copy is for toolchain compatibility and statement comparison. -/
+ module
++public import Lean.Elab.Term
++public meta import V14ConvImpulse
+ public import Mathlib.Lean.Expr.Basic
+ public import V14ConvImpulse
+ 
+--- a/V14ConvK02.lean
++++ b/V14ConvK02.lean
+@@ -2,6 +2,8 @@
+ Source revision f0e003c66effc42237cb3acd7bde676f989f5a29. Original proofs archived separately.
+ This copy is for toolchain compatibility and statement comparison. -/
+ module
++public import Lean.Elab.Term
++public meta import V14ConvImpulse
+ public import Mathlib.Lean.Expr.Basic
+ public import V14ConvImpulse
+ 
+--- a/V14ConvK03.lean
++++ b/V14ConvK03.lean
+@@ -2,6 +2,8 @@
+ Source revision f0e003c66effc42237cb3acd7bde676f989f5a29. Original proofs archived separately.
+ This copy is for toolchain compatibility and statement comparison. -/
+ module
++public import Lean.Elab.Term
++public meta import V14ConvImpulse
+ public import Mathlib.Lean.Expr.Basic
+ public import V14ConvImpulse
+ 
+--- a/V14ConvK04.lean
++++ b/V14ConvK04.lean
+@@ -2,6 +2,8 @@
+ Source revision f0e003c66effc42237cb3acd7bde676f989f5a29. Original proofs archived separately.
+ This copy is for toolchain compatibility and statement comparison. -/
+ module
++public import Lean.Elab.Term
++public meta import V14ConvImpulse
+ public import Mathlib.Lean.Expr.Basic
+ public import V14ConvImpulse
+ 
+--- a/V14ConvK05.lean
++++ b/V14ConvK05.lean
+@@ -2,6 +2,8 @@
+ Source revision f0e003c66effc42237cb3acd7bde676f989f5a29. Original proofs archived separately.
+ This copy is for toolchain compatibility and statement comparison. -/
+ module
++public import Lean.Elab.Term
++public meta import V14ConvImpulse
+ public import Mathlib.Lean.Expr.Basic
+ public import V14ConvImpulse
+ 
+--- a/V14ConvK06.lean
++++ b/V14ConvK06.lean
+@@ -2,6 +2,8 @@
+ Source revision f0e003c66effc42237cb3acd7bde676f989f5a29. Original proofs archived separately.
+ This copy is for toolchain compatibility and statement comparison. -/
+ module
++public import Lean.Elab.Term
++public meta import V14ConvImpulse
+ public import Mathlib.Lean.Expr.Basic
+ public import V14ConvImpulse
+ 
+--- a/V14ConvK07.lean
++++ b/V14ConvK07.lean
+@@ -2,6 +2,8 @@
+ Source revision f0e003c66effc42237cb3acd7bde676f989f5a29. Original proofs archived separately.
+ This copy is for toolchain compatibility and statement comparison. -/
+ module
++public import Lean.Elab.Term
++public meta import V14ConvImpulse
+ public import Mathlib.Lean.Expr.Basic
+ public import V14ConvImpulse
+ 
+--- a/V14ConvK08.lean
++++ b/V14ConvK08.lean
+@@ -2,6 +2,8 @@
+ Source revision f0e003c66effc42237cb3acd7bde676f989f5a29. Original proofs archived separately.
+ This copy is for toolchain compatibility and statement comparison. -/
+ module
++public import Lean.Elab.Term
++public meta import V14ConvImpulse
+ public import Mathlib.Lean.Expr.Basic
+ public import V14ConvImpulse
+ 
+--- a/V14ConvK09.lean
++++ b/V14ConvK09.lean
+@@ -2,6 +2,8 @@
+ Source revision f0e003c66effc42237cb3acd7bde676f989f5a29. Original proofs archived separately.
+ This copy is for toolchain compatibility and statement comparison. -/
+ module
++public import Lean.Elab.Term
++public meta import V14ConvImpulse
+ public import Mathlib.Lean.Expr.Basic
+ public import V14ConvImpulse
+ 
+--- a/V14ConvK10.lean
++++ b/V14ConvK10.lean
+@@ -2,6 +2,8 @@
+ Source revision f0e003c66effc42237cb3acd7bde676f989f5a29. Original proofs archived separately.
+ This copy is for toolchain compatibility and statement comparison. -/
+ module
++public import Lean.Elab.Term
++public meta import V14ConvImpulse
+ public import Mathlib.Lean.Expr.Basic
+ public import V14ConvImpulse
+ 
+--- a/V14ConvK11.lean
++++ b/V14ConvK11.lean
+@@ -2,6 +2,8 @@
+ Source revision f0e003c66effc42237cb3acd7bde676f989f5a29. Original proofs archived separately.
+ This copy is for toolchain compatibility and statement comparison. -/
+ module
++public import Lean.Elab.Term
++public meta import V14ConvImpulse
+ public import Mathlib.Lean.Expr.Basic
+ public import V14ConvImpulse
+ 
+--- a/V14ConvZ3B2Word00.lean
++++ b/V14ConvZ3B2Word00.lean
+@@ -2,6 +2,8 @@
+ Source revision f0e003c66effc42237cb3acd7bde676f989f5a29. Original proofs archived separately.
+ This copy is for toolchain compatibility and statement comparison. -/
+ module
++public import Lean.Elab.Term
++public meta import V14ConvZ3B2Tape
+ public import Mathlib.Lean.Expr.Basic
+ public import V14ConvZ3B2Tape
+ 
+--- a/V14ConvZ3B2Word01.lean
++++ b/V14ConvZ3B2Word01.lean
+@@ -2,6 +2,8 @@
+ Source revision f0e003c66effc42237cb3acd7bde676f989f5a29. Original proofs archived separately.
+ This copy is for toolchain compatibility and statement comparison. -/
+ module
++public import Lean.Elab.Term
++public meta import V14ConvZ3B2Tape
+ public import Mathlib.Lean.Expr.Basic
+ public import V14ConvZ3B2Tape
+ 
+--- a/V14ConvZ3B2Word03.lean
++++ b/V14ConvZ3B2Word03.lean
+@@ -2,6 +2,8 @@
+ Source revision f0e003c66effc42237cb3acd7bde676f989f5a29. Original proofs archived separately.
+ This copy is for toolchain compatibility and statement comparison. -/
+ module
++public import Lean.Elab.Term
++public meta import V14ConvZ3B2Tape
+ public import Mathlib.Lean.Expr.Basic
+ public import V14ConvZ3B2Tape
+ 
+--- a/V14ConvZ3B2Word04.lean
++++ b/V14ConvZ3B2Word04.lean
+@@ -2,6 +2,8 @@
+ Source revision f0e003c66effc42237cb3acd7bde676f989f5a29. Original proofs archived separately.
+ This copy is for toolchain compatibility and statement comparison. -/
+ module
++public import Lean.Elab.Term
++public meta import V14ConvZ3B2Tape
+ public import Mathlib.Lean.Expr.Basic
+ public import V14ConvZ3B2Tape
+ 
+--- a/V14ConvZ3B2Word05.lean
++++ b/V14ConvZ3B2Word05.lean
+@@ -2,6 +2,8 @@
+ Source revision f0e003c66effc42237cb3acd7bde676f989f5a29. Original proofs archived separately.
+ This copy is for toolchain compatibility and statement comparison. -/
+ module
++public import Lean.Elab.Term
++public meta import V14ConvZ3B2Tape
+ public import Mathlib.Lean.Expr.Basic
+ public import V14ConvZ3B2Tape
+ 
+--- a/V14ConvZ3B2Word06.lean
++++ b/V14ConvZ3B2Word06.lean
+@@ -2,6 +2,8 @@
+ Source revision f0e003c66effc42237cb3acd7bde676f989f5a29. Original proofs archived separately.
+ This copy is for toolchain compatibility and statement comparison. -/
+ module
++public import Lean.Elab.Term
++public meta import V14ConvZ3B2Tape
+ public import Mathlib.Lean.Expr.Basic
+ public import V14ConvZ3B2Tape
+ 
+--- a/V14ConvZ3B2Word07.lean
++++ b/V14ConvZ3B2Word07.lean
+@@ -2,6 +2,8 @@
+ Source revision f0e003c66effc42237cb3acd7bde676f989f5a29. Original proofs archived separately.
+ This copy is for toolchain compatibility and statement comparison. -/
+ module
++public import Lean.Elab.Term
++public meta import V14ConvZ3B2Tape
+ public import Mathlib.Lean.Expr.Basic
+ public import V14ConvZ3B2Tape
+ 
+--- a/V14ConvZ3B2Word08.lean
++++ b/V14ConvZ3B2Word08.lean
+@@ -2,6 +2,8 @@
+ Source revision f0e003c66effc42237cb3acd7bde676f989f5a29. Original proofs archived separately.
+ This copy is for toolchain compatibility and statement comparison. -/
+ module
++public import Lean.Elab.Term
++public meta import V14ConvZ3B2Tape
+ public import Mathlib.Lean.Expr.Basic
+ public import V14ConvZ3B2Tape
+ 
+--- a/V14ConvZ3B2Word09.lean
++++ b/V14ConvZ3B2Word09.lean
+@@ -2,6 +2,8 @@
+ Source revision f0e003c66effc42237cb3acd7bde676f989f5a29. Original proofs archived separately.
+ This copy is for toolchain compatibility and statement comparison. -/
+ module
++public import Lean.Elab.Term
++public meta import V14ConvZ3B2Tape
+ public import Mathlib.Lean.Expr.Basic
+ public import V14ConvZ3B2Tape
+ 
+--- a/V14ConvZ3B2Word10.lean
++++ b/V14ConvZ3B2Word10.lean
+@@ -2,6 +2,8 @@
+ Source revision f0e003c66effc42237cb3acd7bde676f989f5a29. Original proofs archived separately.
+ This copy is for toolchain compatibility and statement comparison. -/
+ module
++public import Lean.Elab.Term
++public meta import V14ConvZ3B2Tape
+ public import Mathlib.Lean.Expr.Basic
+ public import V14ConvZ3B2Tape
+ 
+--- a/V14ConvZ3B2Word11.lean
++++ b/V14ConvZ3B2Word11.lean
+@@ -2,6 +2,8 @@
+ Source revision f0e003c66effc42237cb3acd7bde676f989f5a29. Original proofs archived separately.
+ This copy is for toolchain compatibility and statement comparison. -/
+ module
++public import Lean.Elab.Term
++public meta import V14ConvZ3B2Tape
+ public import Mathlib.Lean.Expr.Basic
+ public import V14ConvZ3B2Tape
+ 
+--- a/V14ConvZ4A1Word02.lean
++++ b/V14ConvZ4A1Word02.lean
+@@ -2,6 +2,8 @@
+ Source revision f0e003c66effc42237cb3acd7bde676f989f5a29. Original proofs archived separately.
+ This copy is for toolchain compatibility and statement comparison. -/
+ module
++public import Lean.Elab.Term
++public meta import V14ConvZ4A1Tape
+ public import Mathlib.Lean.Expr.Basic
+ public import V14ConvZ4A1Tape
+ 
+--- a/V14ConvZ4A1Word03.lean
++++ b/V14ConvZ4A1Word03.lean
+@@ -2,6 +2,8 @@
+ Source revision f0e003c66effc42237cb3acd7bde676f989f5a29. Original proofs archived separately.
+ This copy is for toolchain compatibility and statement comparison. -/
+ module
++public import Lean.Elab.Term
++public meta import V14ConvZ4A1Tape
+ public import Mathlib.Lean.Expr.Basic
+ public import V14ConvZ4A1Tape
+ 
 --- a/V14FitBareTriangle.lean
 +++ b/V14FitBareTriangle.lean
 @@ -8,7 +8,7 @@
@@ -181,6 +456,16 @@
  public import Mathlib.Lean.Expr.Basic
  public import V14PhaseFast6Raw
  
+--- a/V14PhaseTestFast0Batch000.lean
++++ b/V14PhaseTestFast0Batch000.lean
+@@ -2,6 +2,7 @@
+ Source revision f0e003c66effc42237cb3acd7bde676f989f5a29. Original proofs archived separately.
+ This copy is for toolchain compatibility and statement comparison. -/
+ module
++public meta import V14PhaseTestFast0Compute
+ public import V14PhaseTestFast0Compute
+ 
+ @[expose] public section
 --- a/V14PhaseTestFast0Compute.lean
 +++ b/V14PhaseTestFast0Compute.lean
 @@ -2,6 +2,8 @@
