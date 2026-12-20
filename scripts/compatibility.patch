@@ -650,6 +650,77 @@
  
  end Name
  
+--- a/OracleCutoff.lean
++++ b/OracleCutoff.lean
+@@ -60,13 +60,15 @@
+   refine le_trans (effective_tail p.Vpos hi p.Kpos.le
+     (by positivity : 0 < (3+2*(p.σ+1))^2) (p.srcTail m) (p.source_tail_nn _) ?_ ?_) ?_
+   · intro x hx
+-    exact indicator_of_not_mem (show x ∉ {y : ℝ | (m:ℝ)/8 < |y|} from not_lt.mpr hx) _
++    exact indicator_of_notMem (show x ∉ {y : ℝ | (m:ℝ)/8 < |y|} from not_lt.mpr hx) _
+   · intro x
+     by_cases h : (m:ℝ)/8 < |x|
+     · rw [srcTail,indicator_of_mem (show x ∈ {y : ℝ | (m:ℝ)/8 < |y|} from h)]
+-    rw [srcTail,indicator_of_not_mem (show x ∉ {y : ℝ | (m:ℝ)/8 < |y|} from h)]
++    rw [srcTail,indicator_of_notMem (show x ∉ {y : ℝ | (m:ℝ)/8 < |y|} from h)]
+     positivity
+-  simp only [NNReal.coe_mk];gcongr
++  gcongr
++  · exact mul_nonneg (by norm_num) (sq_nonneg p.σ)
++  · exact pow_le_pow_left₀ hp.le h1 2
+ 
+ theorem noise_guard (h : Matches a p) (m : ℕ) :
+     (∫ z, tail m (p.σ+1) z ∂noise) ≤ (noiseQ (size a.s):ℝ)*decayQ (size a.s) m := by
+@@ -80,7 +82,7 @@
+   by_cases hz : (m:ℝ)/2 < |z|
+   · simp only [tail,indicator_of_mem (show z ∈ {z : ℝ | (m:ℝ)/2 < |z|} from hz),Cutoff.W]
+     gcongr
+-  simp only [tail,indicator_of_not_mem (show z ∉ {z : ℝ | (m:ℝ)/2 < |z|} from hz)]
++  simp only [tail,indicator_of_notMem (show z ∉ {z : ℝ | (m:ℝ)/2 < |z|} from hz)]
+   exact le_rfl
+ 
+ end Wits.Gaussian.Oracle
+--- a/OracleLabels.lean
++++ b/OracleLabels.lean
+@@ -98,7 +98,7 @@
+     patch a m N n s S =ᵐ[p.orderedModel.source] S := by
+   have h : ∀ᵐ x ∂p.orderedModel.source, x ∉ range p.orderedModel.x := by
+     rw [ae_iff]
+-    simpa only [not_not] using (countable_range p.orderedModel.x).measure_zero p.orderedModel.source
++    simpa only [not_not, Set.setOf_mem_eq] using (countable_range p.orderedModel.x).measure_zero p.orderedModel.source
+   filter_upwards [h] with x hx
+   exact write_out _ _ _ (fun j _ he => hx ⟨j,he.symm⟩)
+ 
+--- a/OraclePlan.lean
++++ b/OraclePlan.lean
+@@ -89,7 +89,6 @@
+     apply le_trans _ hl
+     unfold candidate
+     gcongr
+-    norm_num
+ 
+ theorem plan_correct (h : Matches a p) :
+     StrictMono (dims a) ∧ (∀ q, p.Checks q (rad a q)) ∧
+--- a/OraclePoint.lean
++++ b/OraclePoint.lean
+@@ -31,7 +31,7 @@
+   rw [Rat.cast_pow] at v
+   have hl := ((u.small (by positivity)).mul (const_ok (1/4))).add (const_ok (qP N r y))
+   have hr := (v.small (by positivity)).mul (const_ok (1/16))
+-  unfold Dn
++  unfold Dn denominator period normal
+   simpa only [Rat.cast_div,Rat.cast_ofNat,Rat.cast_one,mul_one_div] using hl.high hr
+ 
+ theorem den_safe (a : Plant) (N : ℕ) (r : Bits) (y : ℚ) : safe (denominator a N r y) := by
+@@ -47,7 +47,7 @@
+     approx σ N r y = (y:ℝ) + clip (|(y:ℝ)|+2*(σ+1)) ((qD N r y:ℝ)/Dn σ N r y) := by
+   have hp : poly σ N r y = scale σ * (Real.exp (-(2*σ^2))/4 + qP N r y) := by
+     have h : scale σ * (Real.exp (-(2*σ^2))/4) = 1 := by
+-      unfold scale;rw [Real.exp_neg];field_simp;ring
++      unfold scale;rw [Real.exp_neg];field_simp
+     rw [mul_add,h,qP,Rat.cast_sum,Finset.mul_sum,poly,Finset.sum_range_succ',terms,pow_zero,one_mul,add_comm]
+     congr 1
+     refine Finset.sum_congr rfl ?_
 --- a/PaperConstruction.lean
 +++ b/PaperConstruction.lean
 @@ -2,6 +2,7 @@
