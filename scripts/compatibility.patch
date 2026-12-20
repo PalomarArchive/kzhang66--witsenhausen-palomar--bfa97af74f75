@@ -28,6 +28,17 @@
    rw [intervalIntegral.integral_const,smul_eq_mul] at h1 h2
    unfold average
    exact ⟨(le_div_iff₀ ht).mpr (by linarith),(div_le_iff₀ ht).mpr (by linarith)⟩
+--- a/AnalyticCutoff.lean
++++ b/AnalyticCutoff.lean
+@@ -97,7 +97,7 @@
+   have hi1 : Integrable (fun z : ℝ => 4*|z|^3+4*c*|z|^2) noise := h1.add h2
+   have hi2 : Integrable (fun z : ℝ => (4+c^2)*|z|^1+2*c) noise := h3.add h4
+   rw [H,he,integral_add hi1 hi2,integral_add h1 h2,integral_add h3 h4]
+-  simp only [integral_const_mul,integral_const,measureReal_univ_eq_one,one_smul]
++  simp only [integral_const_mul,integral_const,Measure.real,measure_univ,ENNReal.toReal_one,one_smul]
+ 
+ theorem slow_H (K s : ℝ) : Slow (fun m : ℕ => H K m s) := by
+   simp only [H_polynomial]
 --- a/AnalyticRisk.lean
 +++ b/AnalyticRisk.lean
 @@ -75,7 +75,7 @@
@@ -157,6 +168,45 @@
    obtain ⟨a,he⟩ := represent_receiver (signal_moment p.source_moment.1 ha).2.1 (p.signal_norm ha hc)
    obtain ⟨r,hr,_,hf⟩ := p.family.tests.joint_representation a
    have hd : p.d r = post (p.source.map S) := by rw [d,hr,he]
+--- a/CutoffTails.lean
++++ b/CutoffTails.lean
+@@ -63,13 +63,13 @@
+     by_cases h : (m:ℝ)/8 < |x|
+     · rw [Parameters.srcTail,indicator_of_mem (show x ∈ {y : ℝ | (m:ℝ)/8 < |y|} from h)]
+       positivity
+-    rw [Parameters.srcTail,indicator_of_not_mem (show x ∉ {y : ℝ | (m:ℝ)/8 < |y|} from h)]
++    rw [Parameters.srcTail,indicator_of_notMem (show x ∉ {y : ℝ | (m:ℝ)/8 < |y|} from h)]
+   · intro m x h
+-    exact indicator_of_not_mem (show x ∉ {y : ℝ | (m:ℝ)/8 < |y|} from not_lt.mpr h) _
++    exact indicator_of_notMem (show x ∉ {y : ℝ | (m:ℝ)/8 < |y|} from not_lt.mpr h) _
+   intro m x
+   by_cases h : (m:ℝ)/8 < |x|
+   · rw [Parameters.srcTail,indicator_of_mem (show x ∈ {y : ℝ | (m:ℝ)/8 < |y|} from h)]
+-  rw [Parameters.srcTail,indicator_of_not_mem (show x ∉ {y : ℝ | (m:ℝ)/8 < |y|} from h)]
++  rw [Parameters.srcTail,indicator_of_notMem (show x ∉ {y : ℝ | (m:ℝ)/8 < |y|} from h)]
+   positivity
+ 
+ theorem noise_decay {s : ℝ} (hs : 0 ≤ s) :
+@@ -80,9 +80,9 @@
+     by_cases h : (m:ℝ)/2 < |z|
+     · rw [tail,indicator_of_mem (show z ∈ {y : ℝ | (m:ℝ)/2 < |y|} from h)]
+       exact sq_nonneg _
+-    rw [tail,indicator_of_not_mem (show z ∉ {y : ℝ | (m:ℝ)/2 < |y|} from h)]
++    rw [tail,indicator_of_notMem (show z ∉ {y : ℝ | (m:ℝ)/2 < |y|} from h)]
+   · intro m z h
+-    exact indicator_of_not_mem (show z ∉ {y : ℝ | (m:ℝ)/2 < |y|} from
++    exact indicator_of_notMem (show z ∉ {y : ℝ | (m:ℝ)/2 < |y|} from
+       not_lt.mpr (show |z| ≤ (m:ℝ)/2 by linarith [abs_nonneg z])) _
+   intro m z
+   by_cases h : (m:ℝ)/2 < |z|
+@@ -90,6 +90,6 @@
+     apply (pow_le_pow_left₀ (by unfold W;positivity : 0 ≤ W m s z)
+       (by unfold W;linarith : W m s z ≤ 8*|z|+(2*s+2)) 2).trans
+     linarith only [sq_nonneg (8*|z|-(2*s+2)),sq_abs z]
+-  rw [tail,indicator_of_not_mem (show z ∉ {y : ℝ | (m:ℝ)/2 < |y|} from h)]
++  rw [tail,indicator_of_notMem (show z ∉ {y : ℝ | (m:ℝ)/2 < |y|} from h)]
+   positivity
+ end Wits.Gaussian.Cutoff
 --- a/DensityLimits.lean
 +++ b/DensityLimits.lean
 @@ -117,8 +117,8 @@
@@ -181,6 +231,26 @@
    have hd : DifferentiableAt ℝ (density μ) y := by
      rw [show density μ = fun z => unitFactor * Z μ z from funext (density_eq μ)]
      exact ((Zderiv μ y).const_mul _).differentiableAt
+--- a/Doubling.lean
++++ b/Doubling.lean
+@@ -33,7 +33,7 @@
+ theorem pad_linear {A : ℕ} (ha : 0 < A) {N : ℕ → ℕ} (hn : ∀ q, N q ≤ A*(q+1)) (q : ℕ) :
+     padSizes N q ≤ A*(q+1) := by
+   induction q with
+-  | zero => rw [padSizes];exact max_le (hn _) (by simpa using ha)
++  | zero => rw [padSizes];exact max_le (hn _) (by simp; omega)
+   | succ i ih =>
+     rw [padSizes]
+     exact max_le (hn _) (by rw [Nat.mul_succ A (i+1)];omega)
+@@ -128,7 +128,7 @@
+     have h1 := (w.dimensions j).2.trans
+       (Nat.mul_le_mul_left _ (show j+1 ≤ q+1 from Finset.mem_range.mp hj))
+     unfold width
+-    gcongr; norm_num
++    gcongr
+   apply (Finset.sum_le_sum h).trans
+   rw [Finset.sum_const,Finset.card_range,smul_eq_mul]
+   apply le_trans (Nat.mul_le_mul_right _ (Nat.lt_two_pow_self : q+1 < 2^(q+1)).le)
 --- a/Entire.lean
 +++ b/Entire.lean
 @@ -58,7 +58,7 @@
@@ -296,6 +366,17 @@
    exact recover_generating (signal_moment p.source_moment.1 ha).2.1
      (p.signal_norm ha (hc.le.trans ((cost_lower p.Kpos p.zero_policy.1).trans_eq p.zero_policy.2)))
      (p.optimal_receiver hc)
+--- a/InsideWindow.lean
++++ b/InsideWindow.lean
+@@ -42,7 +42,7 @@
+   apply add_le_add le_rfl
+   change p.gap r x (S x)/(2*p.k^2*t) ≤ _
+   apply (div_le_div_of_nonneg_right hh (by positivity : 0 ≤ 2*p.k^2*t)).trans
+-  exact le_of_eq (by field_simp; ring)
++  exact le_of_eq (by field_simp)
+ 
+ def multiplier (m : ℝ) := (1+2*(m+2*p.σ)^4)*m
+ 
 --- a/Jensen.lean
 +++ b/Jensen.lean
 @@ -32,7 +32,7 @@
@@ -751,6 +832,29 @@
    rw [integral_prod _ (diffSq_int hh hd)]
    simp_rw [he]
    rw [integral_integral_swap hi]
+--- a/ShiftWindow.lean
++++ b/ShiftWindow.lean
+@@ -65,16 +65,17 @@
+     rw [smul_eq_mul]
+     exact mul_nonneg (gaussianPDFReal_nonneg ..) (window_nn h ht _ _)
+   filter_upwards with x
+-  rw [smul_eq_mul,gaussianPDFReal]
++  rw [smul_eq_mul]
++  unfold ProbabilityTheory.gaussianPDFReal
+   apply mul_le_mul_of_nonneg_right _ (window_nn h ht _ _)
+   exact mul_le_of_le_one_right p.maxDensity_nn (Real.exp_le_one_iff.mpr
+-    (div_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr (sq_nonneg _)) (by positivity)))
++    (div_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr (sq_nonneg _)) (mul_nonneg (by norm_num) (sq_nonneg p.σ))))
+ 
+ theorem optimal_lip {r : Bits} (hf : p.F r = p.optimum) {y z m : ℝ}
+     (hy : |y| ≤ m) (hz : |z| ≤ m) : |p.d r y-p.d r z| ≤ (m+2*p.σ)^2*|y-z| := by
+   obtain ⟨ha,hl,hu⟩ := p.decoded r
+   have hc := le_antisymm (hl.trans hf.le) hu
+-  letI : IsProbabilityMeasure (p.source.map (p.T r)) := isProbabilityMeasure_map ha.sig.aemeasurable
++  letI : IsProbabilityMeasure (p.source.map (p.T r)) := (Measure.isProbabilityMeasure_map_iff ha.sig.aemeasurable).mpr inferInstance
+   have hi := (signal_moment p.source_moment.1 ha).2.1
+   have hn := p.signal_norm ha (hc.le.trans ((cost_lower p.Kpos p.zero_policy.1).trans_eq p.zero_policy.2))
+   rw [p.optimal_receiver hc]
 --- a/SmallLoss.lean
 +++ b/SmallLoss.lean
 @@ -21,13 +21,14 @@
@@ -944,3 +1048,14 @@
      fun_prop
    intro f
    apply all_subsequences
+--- a/WindowEstimate.lean
++++ b/WindowEstimate.lean
+@@ -21,7 +21,7 @@
+     p.mse S d T h ≤ (∫ x, f x ∂p.source)+(∫ z, g z ∂noise) := by
+   have hn : ∀ᵐ x ∂p.source, x ∉ range p.x := by
+     rw [ae_iff]
+-    simpa only [not_not] using (countable_range p.x).measure_zero p.source
++    simpa only [not_not, Set.setOf_mem_eq] using (countable_range p.x).measure_zero p.source
+   change (∫ w, loss2 S d T h w ∂p.source.prod noise) ≤ _
+   rw [integral_prod _ (p.loss2_int ha hb)]
+   have hi := hf.add (integrable_const (μ := p.source) (∫ z, g z ∂noise))
