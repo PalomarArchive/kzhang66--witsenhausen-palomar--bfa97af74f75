@@ -267,6 +267,16 @@
    ring
  
  variable {B : ℝ} {d : ℝ → ℝ}
+--- a/GridStages.lean
++++ b/GridStages.lean
+@@ -17,6 +17,7 @@
+ def tau (q : ℕ) := η q / 100
+ theorem tau_pos (q : ℕ) : 0 < tau q := div_pos (eta_pos q) (by norm_num)
+ theorem tau_zero : Tendsto tau atTop (𝓝 0) := by
++  unfold tau
+   simpa [tau,Function.comp_def] using eta_lim.div_const 100
+ theorem high_stage (M : ℝ) : ∀ᶠ q : ℕ in atTop, M ≤ (q:ℝ)+1 := by
+   filter_upwards [(tendsto_natCast_atTop_atTop (R := ℝ)).eventually
 --- a/Identification.lean
 +++ b/Identification.lean
 @@ -47,6 +47,7 @@
@@ -600,6 +610,34 @@
    | update _ x y ih => exact Measurable.ite (measurableSet_singleton _) measurable_const ih
  
  theorem RationalStep.rat {f} (hf : RationalStep f) (x : ℝ) : ∃ v : ℚ, f x = v := by
+--- a/ReceiverCost.lean
++++ b/ReceiverCost.lean
+@@ -19,7 +19,7 @@
+ 
+ theorem tail_integrable {m s : ℝ} (hm : 0 ≤ m) (hs : 0 ≤ s) :
+     Integrable (tail m s) noise := by
+-  apply Integrable.indicator _ (measurableSet_lt measurable_const measurable_id.abs)
++  apply Integrable.indicator _ (measurableSet_lt measurable_const (continuous_id.abs.measurable))
+   apply (major_integrable (3*m+2*s+2)).mono' (by apply Measurable.aestronglyMeasurable; unfold W; fun_prop)
+   refine .of_forall fun z => ?_
+   rw [Real.norm_eq_abs,abs_of_nonneg (sq_nonneg _)]
+@@ -63,7 +63,7 @@
+   have he := hc (v+z) hy
+   have hh : |v-d (v+z)-(v-g (v+z))| ≤ 2*precision m s τ := by
+     rw [sub_sub_sub_cancel_left,abs_sub_comm];exact he
+-  rw [tail,indicator_of_not_mem (show z ∉ {z : ℝ | m/2 < |z|} from h)]
++  rw [tail,indicator_of_notMem (show z ∉ {z : ℝ | m/2 < |z|} from h)]
+   linarith only [residual hm hs ht rfl (hd2 hz) (hg2 hz) hh]
+ 
+ theorem gaussian_C2 {m s v τ : ℝ} (hm : 0 ≤ m) (hs : 0 ≤ s) (ht : 0 ≤ τ)
+@@ -81,6 +81,6 @@
+   apply (integral_mono ((hi.sub hj).abs) ((integrable_const τ).add hu)
+     (fun z => risk_diff hm hs ht hv hd hg hc z)).trans
+   change (∫ z, τ + tail m s z ∂noise) ≤ 2*τ
+-  rw [integral_add (integrable_const _) hu,integral_const,measureReal_univ_eq_one,one_smul]
++  rw [integral_add (integrable_const _) hu,integral_const,Measure.real,measure_univ,ENNReal.toReal_one,one_smul]
+   linarith
+ end Wits.Gaussian.Cutoff
 --- a/Regular.lean
 +++ b/Regular.lean
 @@ -18,10 +18,10 @@
