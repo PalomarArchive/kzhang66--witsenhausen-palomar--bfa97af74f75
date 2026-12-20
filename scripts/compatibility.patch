@@ -28,6 +28,35 @@
    rw [intervalIntegral.integral_const,smul_eq_mul] at h1 h2
    unfold average
    exact ⟨(le_div_iff₀ ht).mpr (by linarith),(div_le_iff₀ ht).mpr (by linarith)⟩
+--- a/AnalyticRisk.lean
++++ b/AnalyticRisk.lean
+@@ -75,7 +75,7 @@
+   intro z
+   have h := hasDerivAt_integral_of_dominated_loc_of_deriv_le (μ := volume)
+     (F := cw f) (F' := fun w y => (f y:ℂ)*(((y:ℂ)-w)*complexW w y))
+-    (show (0:ℝ)<1 by norm_num)
++    (Metric.ball_mem_nhds z (show (0:ℝ)<1 by norm_num))
+     (.of_forall fun w => (cw_int hb hc hf w).aestronglyMeasurable) (cw_int hb hc hf z)
+     (by apply Continuous.aestronglyMeasurable;unfold complexW;fun_prop)
+     (.of_forall fun y w hw => (cw_bound hb hf z w y hw).2)
+@@ -84,7 +84,7 @@
+       unfold cw complexW
+       apply HasDerivAt.const_mul
+       convert (((((hasDerivAt_id' w).const_sub (y:ℂ)).pow 2).neg).div_const 2).cexp using 1
+-      ring)
++      simp only [Pi.neg_apply, Pi.pow_apply] <;> ring)
+   exact h.2.differentiableAt
+ 
+ theorem cv_analytic {B : ℝ} (hb : 0 ≤ B) {f : ℝ → ℝ} (hc : Continuous f)
+@@ -125,7 +125,7 @@
+     funext v
+     have hv := (cv_int hb (f := fun _ => 1) continuous_const h0 v).const_mul (v^2)
+     have hw := (cv_int hb hd h1 v).const_mul (2*v)
+-    have hu := cv_int hb (hd.pow 2) h2 v
++    have hu := cv_int (f := fun y => h y ^ 2) hb (hd.pow 2) h2 v
+     rw [translated v hd.measurable]
+     have hi : Integrable (fun y => v^2*(1*W v y)-2*v*(h y*W v y)) := hv.sub hw
+     dsimp only [cv]
 --- a/Bootstrap.lean
 +++ b/Bootstrap.lean
 @@ -33,7 +33,7 @@
@@ -141,6 +170,17 @@
    obtain ⟨hz,hm,hq⟩ := three_moments hs ht ha
    have hp : Moving (fun n => post (μ.map (S n))) (post (μ.map T)) :=
      fun k hk y x hy => (hm k hk y x hy).div (hz k hk y x hy) (Zpos _ _).ne'
+--- a/Details.lean
++++ b/Details.lean
+@@ -41,7 +41,7 @@
+   refine ⟨r,ht,ho,fun x => by rw [p.inf_right hx r hv x],?_⟩
+   intro y
+   let μ := p.source.map (p.T r)
+-  letI : IsProbabilityMeasure μ := isProbabilityMeasure_map ha.sig.aemeasurable
++  letI : IsProbabilityMeasure μ := (Measure.isProbabilityMeasure_map_iff ha.sig.aemeasurable).mpr inferInstance
+   have hd : DifferentiableAt ℝ (density μ) y := by
+     rw [show density μ = fun z => unitFactor * Z μ z from funext (density_eq μ)]
+     exact ((Zderiv μ y).const_mul _).differentiableAt
 --- a/Entire.lean
 +++ b/Entire.lean
 @@ -58,7 +58,7 @@
@@ -170,6 +210,17 @@
        (μ := μ) (.of_forall (complexW_bound z))
    rw [normalZ,norm_div,Complex.norm_real,Real.norm_eq_abs,abs_of_pos (Zpos μ 0),div_eq_mul_inv,mul_comm]
    exact mul_le_mul (hz.trans (by unfold scale; linarith [Real.exp_pos (2*σ^2)]))
+--- a/FullSequence.lean
++++ b/FullSequence.lean
+@@ -25,7 +25,7 @@
+   have hm := (p.decoded r).1.sig
+   letI : IsProbabilityMeasure (p.law Z (p.T r)) := by
+     unfold law
+-    apply isProbabilityMeasure_map
++    refine (Measure.isProbabilityMeasure_map_iff ?_).mpr inferInstance
+     fun_prop
+   apply ext_of_forall_integral_eq_of_IsFiniteMeasure
+   intro f
 --- a/GaussianRisk.lean
 +++ b/GaussianRisk.lean
 @@ -2,6 +2,7 @@
@@ -216,6 +267,25 @@
    ring
  
  variable {B : ℝ} {d : ℝ → ℝ}
+--- a/Identification.lean
++++ b/Identification.lean
+@@ -47,6 +47,7 @@
+   have hc : Differentiable ℝ (fun x => A x / B x) :=
+     fun x => (ha x).differentiableAt.div (hb x).differentiableAt (hp x).ne'
+   have hv (x : ℝ) : deriv (fun y => A y/B y) x = 0 := by
++    change deriv (A / B) x = 0
+     rw [deriv_div (ha x).differentiableAt (hb x).differentiableAt (hp x).ne']
+     change D x / B x ^ 2 = 0
+     rw [show D x = 0 from hg (mem_univ x),zero_div]
+@@ -87,7 +88,7 @@
+     P p.σ (profile r) = fun y => p.obs (p.T r) y / p.obs (p.T r) 0 := by
+   obtain ⟨ha,hl,hu⟩ := p.decoded r
+   have hc := le_antisymm (hl.trans hf.le) hu
+-  letI : IsProbabilityMeasure (p.source.map (p.T r)) := isProbabilityMeasure_map ha.sig.aemeasurable
++  letI : IsProbabilityMeasure (p.source.map (p.T r)) := (Measure.isProbabilityMeasure_map_iff ha.sig.aemeasurable).mpr inferInstance
+   exact recover_generating (signal_moment p.source_moment.1 ha).2.1
+     (p.signal_norm ha (hc.le.trans ((cost_lower p.Kpos p.zero_policy.1).trans_eq p.zero_policy.2)))
+     (p.optimal_receiver hc)
 --- a/Jensen.lean
 +++ b/Jensen.lean
 @@ -32,7 +32,7 @@
@@ -501,6 +571,51 @@
    unfold J
    rw [(law_risk ha).2,(law_risk (fitted_admissible hx ha)).2,add_right_inj,
      equality_iff ha.recv (law_risk ha).1]
+--- a/Qualitative.lean
++++ b/Qualitative.lean
+@@ -44,7 +44,7 @@
+       have hn := hh.countable.measure_zero p.source
+       have he : E =ᵐ[p.source] univ := by
+         filter_upwards [ht] with x hx
+-        exact propext ⟨fun _ => mem_univ x,fun _ => hx⟩
++        exact ⟨fun _ => mem_univ x,fun _ => hx⟩
+       rw [measure_congr he,measure_univ] at hn
+       exact one_ne_zero hn
+     let g := Set.Infinite.natEmbedding E hi
+@@ -132,5 +132,5 @@
+     intro a b
+     simp only [Real.dist_eq]
+     exact (hg a b).trans (mul_le_mul_of_nonneg_right (Real.le_coe_toNNReal L) (abs_nonneg _))
+-  simpa using (hl.continuous.continuousAt (x := x)).add (continuousAt_id' x)
++  simpa [Pi.add_def] using (hl.continuous.continuousAt (x := x)).add (continuousAt_id' x)
+ end Wits.Gaussian.Parameters
+--- a/RationalGrid.lean
++++ b/RationalGrid.lean
+@@ -44,7 +44,7 @@
+   induction hf with
+   | base n a =>
+     have h := (measurable_of_countable (fun i => (a i : ℝ))).comp (label_mono n).measurable
+-    exact Measurable.ite (measurableSet_le measurable_id.abs measurable_const) h measurable_const
++    exact Measurable.ite (measurableSet_le (continuous_id.abs.measurable) measurable_const) h measurable_const
+   | update _ x y ih => exact Measurable.ite (measurableSet_singleton _) measurable_const ih
+ 
+ theorem RationalStep.rat {f} (hf : RationalStep f) (x : ℝ) : ∃ v : ℚ, f x = v := by
+--- a/Regular.lean
++++ b/Regular.lean
+@@ -18,10 +18,10 @@
+ theorem analytic_inverse {x : ℝ} (ha : AnalyticAt ℝ F (T x))
+     (hn : deriv F (T x) ≠ 0) (ht : ContinuousAt T x) (hin : ∀ y, F (T y) = y)
+     (hm : Monotone T) : AnalyticAt ℝ T x ∧ 0 < deriv T x := by
+-  have h := (ha.contDiffAt (n := 1)).hasStrictDerivAt le_rfl
++  have h := (ha.contDiffAt (n := 1)).hasStrictDerivAt_deriv one_ne_zero
+   have hd := h.hasStrictFDerivAt_equiv hn
+-  let p := hd.toPartialHomeomorph F
+-  have hs : T x ∈ p.source := hd.mem_toPartialHomeomorph_source
++  let p := hd.toOpenPartialHomeomorph F
++  have hs : T x ∈ p.source := hd.mem_toOpenPartialHomeomorph_source
+   have hp : AnalyticAt ℝ p.symm (F (T x)) :=
+     p.analyticAt_symm' hs ha hd.hasFDerivAt.fderiv
+   rw [hin] at hp
 --- a/RiskJet.lean
 +++ b/RiskJet.lean
 @@ -69,7 +69,7 @@
@@ -679,3 +794,25 @@
        (fun t ht => by
          have hl := hv h₀ ht ht.1
          dsimp only at hl ⊢
+--- a/WeakLaw.lean
++++ b/WeakLaw.lean
+@@ -57,8 +57,8 @@
+ 
+ theorem deconvolution {U : ℝ → ℝ} (ht : Measurable T) (hu : Measurable U)
+     (he : p.law id T = p.law id U) : p.source.map T = p.source.map U := by
+-  letI := isProbabilityMeasure_map (μ := p.source) ht.aemeasurable
+-  letI := isProbabilityMeasure_map (μ := p.source) hu.aemeasurable
++  letI := (Measure.isProbabilityMeasure_map_iff (μ := p.source) ht.aemeasurable).mpr inferInstance
++  letI := (Measure.isProbabilityMeasure_map_iff (μ := p.source) hu.aemeasurable).mpr inferInstance
+   apply Measure.ext_of_charFun
+   funext t
+   have hx : charFun noise t ≠ 0 := by
+@@ -119,7 +119,7 @@
+   have hm := ht.sig
+   refine ⟨p.law Z T,?_,?_⟩
+   · unfold law
+-    apply isProbabilityMeasure_map
++    refine (Measure.isProbabilityMeasure_map_iff ?_).mpr inferInstance
+     fun_prop
+   intro f
+   apply all_subsequences

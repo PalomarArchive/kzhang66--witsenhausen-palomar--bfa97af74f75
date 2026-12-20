@@ -1,3 +1,76 @@
+--- a/Asymptotics.lean
++++ b/Asymptotics.lean
+@@ -93,7 +93,7 @@
+   filter_upwards [hd.eventually (eventually_gt_atTop (max 0 (-(t/2))))] with n hn
+   have hp : 0 < D n := (le_max_left _ _).trans_lt hn
+   have hs : 0 < D n + t/2 := by linarith [(le_max_right _ _).trans_lt hn]
+-  rw [show 1+t/2/D n = (D n+t/2)/D n by field_simp; ring,Real.log_div hs.ne' hp.ne']
++  rw [show 1+t/2/D n = (D n+t/2)/D n by field_simp <;> ring,Real.log_div hs.ne' hp.ne']
+   unfold mainTerm
+   ring
+ 
+--- a/Noise.lean
++++ b/Noise.lean
+@@ -30,8 +30,7 @@
+   have hp : 0 < 1-2*α := by linarith
+   have hq : 0 < 1-α*w := by linarith
+   apply (Real.exp_bound_div_one_sub_of_interval (by positivity) h2).trans
+-  field_simp
+-  rw [div_le_div_iff₀ hq hp]
++  rw [show 1+α/(1-2*α)*w = (1-2*α+α*w)/(1-2*α) by rw [add_div, div_self hp.ne', div_mul_eq_mul_div], div_le_div_iff₀ hq hp]
+   nlinarith [mul_le_mul_of_nonneg_left h1 (show 0 ≤ α*w by positivity)]
+ 
+ theorem noise_limit (μ : Measure ℝ) [IsProbabilityMeasure μ]
+@@ -57,7 +56,7 @@
+       filter_upwards [hd] with w hw
+       rwa [Real.norm_eq_abs,abs_of_pos (Real.exp_pos _)]
+     have hh := (hl α hp).trans (integral_mono_ae he hb hd)
+-    rw [integral_add (integrable_const _) (hi.const_mul a),integral_const,measureReal_univ_eq_one,
++    rw [integral_add (integrable_const _) (hi.const_mul a),integral_const,probReal_univ,
+       one_smul,integral_const_mul] at hh
+     have hf : 2*α ≤ α/(1-2*α)*(∫ w, w ∂μ) := by change 2*α ≤ a*_; linarith
+     rw [div_mul_eq_mul_div,le_div_iff₀ hp'] at hf
+@@ -67,7 +66,7 @@
+   have h2 : Integrable (fun w => 2-w) μ := (integrable_const _).sub hi
+   have hz : (∫ w, 2-w ∂μ) = 0 := by
+     apply le_antisymm _ (integral_nonneg_of_ae hn)
+-    rw [integral_sub (integrable_const _) hi,integral_const,measureReal_univ_eq_one,one_smul]
++    rw [integral_sub (integrable_const _) hi,integral_const,probReal_univ,one_smul]
+     linarith
+   filter_upwards [(integral_eq_zero_iff_of_nonneg_ae hn h2).mp hz] with w hw
+   exact (sub_eq_zero.mp (show 2-w = 0 from hw)).symm
+--- a/Stability.lean
++++ b/Stability.lean
+@@ -73,7 +73,6 @@
+     have hi := mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right (show V ≤ M from hm) hv)
+       (sq_nonneg (1+c))
+     have hj := congrArg (fun t => d^2*t) (Real.sq_sqrt hv)
+-    dsimp at hj
+     linarith [sq_nonneg ((1+c)*V-d*Real.sqrt V)]
+   apply h2.trans
+   rw [mul_assoc _ C]
+@@ -99,7 +98,6 @@
+     have hq' := Real.sqrt_pos.mpr (hq i hi)
+     unfold u v
+     field_simp
+-    ring
+   have h2 : ∑ i ∈ s, u i^2 = coeff s a q := by
+     apply sum_congr rfl
+     intro i hi
+@@ -130,7 +128,6 @@
+     intro i hi
+     have hp := hq i hi
+     field_simp
+-    ring
+   · rw [mul_assoc (2:ℝ) c]
+     congr 1
+     rw [Finset.mul_sum]
+@@ -146,5 +143,4 @@
+   dsimp
+   rw [h1,h2]
+   field_simp
+-  ring
+ end Wits.Stability
 --- a/V14ConvDivision.lean
 +++ b/V14ConvDivision.lean
 @@ -42,8 +42,7 @@
@@ -32,3 +105,13 @@
  
  /-- First evaluation of the two-sided comparison at lines 6590 and 6598. -/
  theorem budget47 : 2 * tail 47 13.6 + 4.394e-23 < 3.06e-21 := by
+--- a/V14PairPolys.lean
++++ b/V14PairPolys.lean
+@@ -32,7 +32,6 @@
+   refine ⟨hb,?_⟩
+   rw [hQ,←hb,P,he]
+   field_simp
+-  ring
+ 
+ def all4 (f : ℝ → ℝ) : Prop := ∃ a b c d e : ℝ,
+   0 < a ∧ 0 < b ∧ 0 < c ∧ 0 < d ∧ 0 < e ∧
