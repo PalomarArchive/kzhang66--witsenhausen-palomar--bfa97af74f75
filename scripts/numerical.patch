@@ -477,3 +477,342 @@
  public import Mathlib.Lean.Expr.Basic
  public import V14PhaseTestFast0Raw
  
+--- a/V14ConvZ0A4Product.lean
++++ b/V14ConvZ0A4Product.lean
+@@ -2,6 +2,7 @@
+ Source revision f0e003c66effc42237cb3acd7bde676f989f5a29. Original proofs archived separately.
+ This copy is for toolchain compatibility and statement comparison. -/
+ module
++public meta import Lean.Elab.Term
+ public import V14ConvTwelve
+ public import V14ConvZ0A4Word00
+ public import V14ConvZ0A4Word01
+--- a/V14ConvZ0A4Word00.lean
++++ b/V14ConvZ0A4Word00.lean
+@@ -2,6 +2,8 @@
+ Source revision f0e003c66effc42237cb3acd7bde676f989f5a29. Original proofs archived separately.
+ This copy is for toolchain compatibility and statement comparison. -/
+ module
++public import Lean.Elab.Term
++public meta import V14ConvZ0A4Tape
+ public import Mathlib.Lean.Expr.Basic
+ public import V14ConvZ0A4Tape
+ 
+--- a/V14ConvZ0A4Word01.lean
++++ b/V14ConvZ0A4Word01.lean
+@@ -2,6 +2,8 @@
+ Source revision f0e003c66effc42237cb3acd7bde676f989f5a29. Original proofs archived separately.
+ This copy is for toolchain compatibility and statement comparison. -/
+ module
++public import Lean.Elab.Term
++public meta import V14ConvZ0A4Tape
+ public import Mathlib.Lean.Expr.Basic
+ public import V14ConvZ0A4Tape
+ 
+--- a/V14ConvZ0A4Word02.lean
++++ b/V14ConvZ0A4Word02.lean
+@@ -2,6 +2,8 @@
+ Source revision f0e003c66effc42237cb3acd7bde676f989f5a29. Original proofs archived separately.
+ This copy is for toolchain compatibility and statement comparison. -/
+ module
++public import Lean.Elab.Term
++public meta import V14ConvZ0A4Tape
+ public import Mathlib.Lean.Expr.Basic
+ public import V14ConvZ0A4Tape
+ 
+--- a/V14ConvZ0A4Word03.lean
++++ b/V14ConvZ0A4Word03.lean
+@@ -2,6 +2,8 @@
+ Source revision f0e003c66effc42237cb3acd7bde676f989f5a29. Original proofs archived separately.
+ This copy is for toolchain compatibility and statement comparison. -/
+ module
++public import Lean.Elab.Term
++public meta import V14ConvZ0A4Tape
+ public import Mathlib.Lean.Expr.Basic
+ public import V14ConvZ0A4Tape
+ 
+--- a/V14ConvZ0A4Word04.lean
++++ b/V14ConvZ0A4Word04.lean
+@@ -2,6 +2,8 @@
+ Source revision f0e003c66effc42237cb3acd7bde676f989f5a29. Original proofs archived separately.
+ This copy is for toolchain compatibility and statement comparison. -/
+ module
++public import Lean.Elab.Term
++public meta import V14ConvZ0A4Tape
+ public import Mathlib.Lean.Expr.Basic
+ public import V14ConvZ0A4Tape
+ 
+--- a/V14ConvZ0A4Word05.lean
++++ b/V14ConvZ0A4Word05.lean
+@@ -2,6 +2,8 @@
+ Source revision f0e003c66effc42237cb3acd7bde676f989f5a29. Original proofs archived separately.
+ This copy is for toolchain compatibility and statement comparison. -/
+ module
++public import Lean.Elab.Term
++public meta import V14ConvZ0A4Tape
+ public import Mathlib.Lean.Expr.Basic
+ public import V14ConvZ0A4Tape
+ 
+--- a/V14ConvZ0A4Word06.lean
++++ b/V14ConvZ0A4Word06.lean
+@@ -2,6 +2,8 @@
+ Source revision f0e003c66effc42237cb3acd7bde676f989f5a29. Original proofs archived separately.
+ This copy is for toolchain compatibility and statement comparison. -/
+ module
++public import Lean.Elab.Term
++public meta import V14ConvZ0A4Tape
+ public import Mathlib.Lean.Expr.Basic
+ public import V14ConvZ0A4Tape
+ 
+--- a/V14ConvZ0A4Word07.lean
++++ b/V14ConvZ0A4Word07.lean
+@@ -2,6 +2,8 @@
+ Source revision f0e003c66effc42237cb3acd7bde676f989f5a29. Original proofs archived separately.
+ This copy is for toolchain compatibility and statement comparison. -/
+ module
++public import Lean.Elab.Term
++public meta import V14ConvZ0A4Tape
+ public import Mathlib.Lean.Expr.Basic
+ public import V14ConvZ0A4Tape
+ 
+--- a/V14ConvZ0A4Word08.lean
++++ b/V14ConvZ0A4Word08.lean
+@@ -2,6 +2,8 @@
+ Source revision f0e003c66effc42237cb3acd7bde676f989f5a29. Original proofs archived separately.
+ This copy is for toolchain compatibility and statement comparison. -/
+ module
++public import Lean.Elab.Term
++public meta import V14ConvZ0A4Tape
+ public import Mathlib.Lean.Expr.Basic
+ public import V14ConvZ0A4Tape
+ 
+--- a/V14ConvZ0A4Word09.lean
++++ b/V14ConvZ0A4Word09.lean
+@@ -2,6 +2,8 @@
+ Source revision f0e003c66effc42237cb3acd7bde676f989f5a29. Original proofs archived separately.
+ This copy is for toolchain compatibility and statement comparison. -/
+ module
++public import Lean.Elab.Term
++public meta import V14ConvZ0A4Tape
+ public import Mathlib.Lean.Expr.Basic
+ public import V14ConvZ0A4Tape
+ 
+--- a/V14ConvZ0A4Word10.lean
++++ b/V14ConvZ0A4Word10.lean
+@@ -2,6 +2,8 @@
+ Source revision f0e003c66effc42237cb3acd7bde676f989f5a29. Original proofs archived separately.
+ This copy is for toolchain compatibility and statement comparison. -/
+ module
++public import Lean.Elab.Term
++public meta import V14ConvZ0A4Tape
+ public import Mathlib.Lean.Expr.Basic
+ public import V14ConvZ0A4Tape
+ 
+--- a/V14ConvZ0A4Word11.lean
++++ b/V14ConvZ0A4Word11.lean
+@@ -2,6 +2,8 @@
+ Source revision f0e003c66effc42237cb3acd7bde676f989f5a29. Original proofs archived separately.
+ This copy is for toolchain compatibility and statement comparison. -/
+ module
++public import Lean.Elab.Term
++public meta import V14ConvZ0A4Tape
+ public import Mathlib.Lean.Expr.Basic
+ public import V14ConvZ0A4Tape
+ 
+--- a/V14PhaseFast0Batch024.lean
++++ b/V14PhaseFast0Batch024.lean
+@@ -2,6 +2,7 @@
+ Source revision f0e003c66effc42237cb3acd7bde676f989f5a29. Original proofs archived separately.
+ This copy is for toolchain compatibility and statement comparison. -/
+ module
++public meta import V14PhaseTestFast0Compute
+ public import V14PhaseTestFast0Compute
+ public import V14PhasePackQuick
+ 
+--- a/V14PhaseFast1Batch008.lean
++++ b/V14PhaseFast1Batch008.lean
+@@ -2,6 +2,7 @@
+ Source revision f0e003c66effc42237cb3acd7bde676f989f5a29. Original proofs archived separately.
+ This copy is for toolchain compatibility and statement comparison. -/
+ module
++public meta import V14PhaseFast1Compute
+ public import V14PhaseFast1Compute
+ public import V14PhasePackQuick
+ 
+--- a/V14PhaseFast1Batch012.lean
++++ b/V14PhaseFast1Batch012.lean
+@@ -2,6 +2,7 @@
+ Source revision f0e003c66effc42237cb3acd7bde676f989f5a29. Original proofs archived separately.
+ This copy is for toolchain compatibility and statement comparison. -/
+ module
++public meta import V14PhaseFast1Compute
+ public import V14PhaseFast1Compute
+ public import V14PhasePackQuick
+ 
+--- a/V14PhaseFast1Batch016.lean
++++ b/V14PhaseFast1Batch016.lean
+@@ -2,6 +2,7 @@
+ Source revision f0e003c66effc42237cb3acd7bde676f989f5a29. Original proofs archived separately.
+ This copy is for toolchain compatibility and statement comparison. -/
+ module
++public meta import V14PhaseFast1Compute
+ public import V14PhaseFast1Compute
+ public import V14PhasePackQuick
+ 
+--- a/V14PhaseFast1Batch020.lean
++++ b/V14PhaseFast1Batch020.lean
+@@ -2,6 +2,7 @@
+ Source revision f0e003c66effc42237cb3acd7bde676f989f5a29. Original proofs archived separately.
+ This copy is for toolchain compatibility and statement comparison. -/
+ module
++public meta import V14PhaseFast1Compute
+ public import V14PhaseFast1Compute
+ public import V14PhasePackQuick
+ 
+--- a/V14PhaseFast1Batch036.lean
++++ b/V14PhaseFast1Batch036.lean
+@@ -2,6 +2,7 @@
+ Source revision f0e003c66effc42237cb3acd7bde676f989f5a29. Original proofs archived separately.
+ This copy is for toolchain compatibility and statement comparison. -/
+ module
++public meta import V14PhaseFast1Compute
+ public import V14PhaseFast1Compute
+ public import V14PhasePackQuick
+ 
+--- a/V14PhaseFast1Batch040.lean
++++ b/V14PhaseFast1Batch040.lean
+@@ -2,6 +2,7 @@
+ Source revision f0e003c66effc42237cb3acd7bde676f989f5a29. Original proofs archived separately.
+ This copy is for toolchain compatibility and statement comparison. -/
+ module
++public meta import V14PhaseFast1Compute
+ public import V14PhaseFast1Compute
+ public import V14PhasePackQuick
+ 
+--- a/V14PhaseFast1Batch044.lean
++++ b/V14PhaseFast1Batch044.lean
+@@ -2,6 +2,7 @@
+ Source revision f0e003c66effc42237cb3acd7bde676f989f5a29. Original proofs archived separately.
+ This copy is for toolchain compatibility and statement comparison. -/
+ module
++public meta import V14PhaseFast1Compute
+ public import V14PhaseFast1Compute
+ public import V14PhasePackQuick
+ 
+--- a/V14PhaseFast1Batch048.lean
++++ b/V14PhaseFast1Batch048.lean
+@@ -2,6 +2,7 @@
+ Source revision f0e003c66effc42237cb3acd7bde676f989f5a29. Original proofs archived separately.
+ This copy is for toolchain compatibility and statement comparison. -/
+ module
++public meta import V14PhaseFast1Compute
+ public import V14PhaseFast1Compute
+ public import V14PhasePackQuick
+ 
+--- a/V14PhaseFast1Batch052.lean
++++ b/V14PhaseFast1Batch052.lean
+@@ -2,6 +2,7 @@
+ Source revision f0e003c66effc42237cb3acd7bde676f989f5a29. Original proofs archived separately.
+ This copy is for toolchain compatibility and statement comparison. -/
+ module
++public meta import V14PhaseFast1Compute
+ public import V14PhaseFast1Compute
+ public import V14PhasePackQuick
+ 
+--- a/V14PhaseFast1Batch056.lean
++++ b/V14PhaseFast1Batch056.lean
+@@ -2,6 +2,7 @@
+ Source revision f0e003c66effc42237cb3acd7bde676f989f5a29. Original proofs archived separately.
+ This copy is for toolchain compatibility and statement comparison. -/
+ module
++public meta import V14PhaseFast1Compute
+ public import V14PhaseFast1Compute
+ public import V14PhasePackQuick
+ 
+--- a/V14PhaseFast1Batch060.lean
++++ b/V14PhaseFast1Batch060.lean
+@@ -2,6 +2,7 @@
+ Source revision f0e003c66effc42237cb3acd7bde676f989f5a29. Original proofs archived separately.
+ This copy is for toolchain compatibility and statement comparison. -/
+ module
++public meta import V14PhaseFast1Compute
+ public import V14PhaseFast1Compute
+ public import V14PhasePackQuick
+ 
+--- a/V14PhaseFast1Batch068.lean
++++ b/V14PhaseFast1Batch068.lean
+@@ -2,6 +2,7 @@
+ Source revision f0e003c66effc42237cb3acd7bde676f989f5a29. Original proofs archived separately.
+ This copy is for toolchain compatibility and statement comparison. -/
+ module
++public meta import V14PhaseFast1Compute
+ public import V14PhaseFast1Compute
+ public import V14PhasePackQuick
+ 
+--- a/V14PhaseFast1Batch088.lean
++++ b/V14PhaseFast1Batch088.lean
+@@ -2,6 +2,7 @@
+ Source revision f0e003c66effc42237cb3acd7bde676f989f5a29. Original proofs archived separately.
+ This copy is for toolchain compatibility and statement comparison. -/
+ module
++public meta import V14PhaseFast1Compute
+ public import V14PhaseFast1Compute
+ public import V14PhasePackQuick
+ 
+--- a/V14PhaseFast1Batch100.lean
++++ b/V14PhaseFast1Batch100.lean
+@@ -2,6 +2,7 @@
+ Source revision f0e003c66effc42237cb3acd7bde676f989f5a29. Original proofs archived separately.
+ This copy is for toolchain compatibility and statement comparison. -/
+ module
++public meta import V14PhaseFast1Compute
+ public import V14PhaseFast1Compute
+ public import V14PhasePackQuick
+ 
+--- a/V14PhaseFast1Batch104.lean
++++ b/V14PhaseFast1Batch104.lean
+@@ -2,6 +2,7 @@
+ Source revision f0e003c66effc42237cb3acd7bde676f989f5a29. Original proofs archived separately.
+ This copy is for toolchain compatibility and statement comparison. -/
+ module
++public meta import V14PhaseFast1Compute
+ public import V14PhaseFast1Compute
+ public import V14PhasePackQuick
+ 
+--- a/V14PhaseFast2Batch064.lean
++++ b/V14PhaseFast2Batch064.lean
+@@ -2,6 +2,7 @@
+ Source revision f0e003c66effc42237cb3acd7bde676f989f5a29. Original proofs archived separately.
+ This copy is for toolchain compatibility and statement comparison. -/
+ module
++public meta import V14PhaseFast2Compute
+ public import V14PhaseFast2Compute
+ public import V14PhasePackQuick
+ 
+--- a/V14PhaseFast2Batch100.lean
++++ b/V14PhaseFast2Batch100.lean
+@@ -2,6 +2,7 @@
+ Source revision f0e003c66effc42237cb3acd7bde676f989f5a29. Original proofs archived separately.
+ This copy is for toolchain compatibility and statement comparison. -/
+ module
++public meta import V14PhaseFast2Compute
+ public import V14PhaseFast2Compute
+ public import V14PhasePackQuick
+ 
+--- a/V14PhasePackDensity.lean
++++ b/V14PhasePackDensity.lean
+@@ -17,10 +17,12 @@
+     -7000 ≤ leftIndex p ∧ leftIndex p ≤ 7000 ∧
+     -64*(unit430:ℤ) ≤ p.u ∧ p.u ≤ 64*(unit430:ℤ) ∧ p.m ≤ unit430 := of_decide_eq_true hp
+ 
++private theorem tag_shift (a b n : ℕ) : a + a * (b <<< n) = a + a * b * 2^n := by
++  rw [Nat.shiftLeft_eq, ← mul_assoc]
++
+ theorem tag7_eq (p : RayRow) :
+     tag7 p = p.m + p.m*(p.u+64*unit430).toNat*unit896 := by
+-  rw [tag7,Nat.shiftLeft_eq,← mul_assoc]
+-  rfl
++  exact tag_shift p.m (p.u + 64 * unit430).toNat 896
+ 
+ theorem tag7_bound {p : RayRow} (hp : inDomain7 p = true) :
+     tag7 p ≤ full7 + full7*hlimit*unit896 := by

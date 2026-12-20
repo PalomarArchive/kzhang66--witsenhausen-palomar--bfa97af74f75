@@ -1407,3 +1407,34 @@
    change (∫ w, loss2 S d T h w ∂p.source.prod noise) ≤ _
    rw [integral_prod _ (p.loss2_int ha hb)]
    have hi := hf.add (integrable_const (μ := p.source) (∫ z, g z ∂noise))
+--- a/BitBilling.lean
++++ b/BitBilling.lean
+@@ -21,6 +21,7 @@
+   hb.widen (fun _ => le_rfl) hp
+ 
+ theorem Run.bill (h : Run X f n) : Bill X f n (tariff ∘ n) := by
++  change Bill X f n (fun i => tariff (n i))
+   induction h with
+   | literal X x => exact (Bill.literal X x).pay (fun _ => Nat.le_mul_of_pos_left _ (by omega))
+   | read h hn => exact (Bill.read h hn).pay (fun _ => Nat.le_mul_of_pos_left _ (by omega))
+@@ -43,17 +44,17 @@
+     refine (Bill.power ih k).pay (fun _ => collect (tariff_plus _ _) ?_)
+     nlinarith
+   | @range _ _ F n u w _ _ ih k =>
+-    refine (Bill.range (F := F) (w := w) (r := tariff ∘ w) ih k).pay (fun i => ?_)
++    refine (Bill.range (F := F) (w := w) (r := fun i => tariff (w i)) ih k).pay (fun i => ?_)
+     refine collect ((Nat.add_le_add_left (tariff_many (n i) (w i)) (tariff (u i))).trans
+       (tariff_plus _ _)) ?_
+     nlinarith
+   | @grid _ _ F m n u v w _ _ _ a b c =>
+-    refine (Bill.grid (F := F) (w := w) (r := tariff ∘ w) a b c).pay (fun i => ?_)
++    refine (Bill.grid (F := F) (w := w) (r := fun i => tariff (w i)) a b c).pay (fun i => ?_)
+     refine collect_loop ?_
+     generalize 2*m i*(n i+1) = l
+     nlinarith
+   | @minimize _ _ F m n u v w _ _ _ a b c =>
+-    refine (Bill.minimize (F := F) (w := w) (r := tariff ∘ w) a b c).pay (fun i => ?_)
++    refine (Bill.minimize (F := F) (w := w) (r := fun i => tariff (w i)) a b c).pay (fun i => ?_)
+     refine collect_loop ?_
+     generalize 2*m i*(n i+1) = l
+     nlinarith
