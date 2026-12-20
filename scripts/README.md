@@ -41,7 +41,10 @@ in Selection/lakefile.toml and its built dependencies on LEAN_PATH, run
 with GNU timeout. Use a fresh directory after changing the toolchain,
 dependencies or import graph. Keep sources unchanged during a pass.
 
-The queue runs up to two Lean processes. After independent work drains,
+The queue defaults to two Lean processes. Set `LEAN_QUEUE_JOBS` to a positive
+integer to change the limit. At startup the queue checks cached modules
+in dependency order, including meta imports. It rebuilds interrupted modules
+and their dependents. After independent work drains,
 it retries timeouts and selected process interruptions serially, at most
 twice per module. Proof errors require a source fix. Rerun after fixing
 them. The queue skips current objects using source and import timestamps.
@@ -49,3 +52,32 @@ The local .queue.json records progress, failed modules and, at the end,
 blocked dependents. A failed or incomplete build exits nonzero.
 RegistrationChecks, when generated, runs last. This local build does
 not perform Palomar comparison or submit any result.
+
+## Local check of Theorem 3.1 and the all-optimal-pairs corollary
+
+Use the construction scope and the compatibility patch above. In the
+generated Port directory, with the same Lean and Mathlib environment, run
+
+```sh
+python3 ../scripts/check_construction.py --paired
+```
+
+This compiles the 201 original modules and the supplement. It compiles three further files in a temporary directory.
+[ConstructionPair.lean](../Construction/ConstructionPair.lean) combines the
+existing proofs for a single oracle output.
+Its first theorem takes rational names for the two positive parameters.
+Its second theorem gives simultaneous existence without requiring names
+as inputs. Its third theorem retains the rational-input scan and bit bounds.
+
+[PairStatement.lean](../Construction/PairStatement.lean) uses Mathlib alone to
+define the Gaussian cost, admissibility, optimal policy classes and prefix
+tests. [PairBridge.lean](../Construction/PairBridge.lean) proves agreement with
+the archived predicates and applies these identities to the same oracle output.
+The signal is identified almost everywhere under the source distribution and
+the receiver almost everywhere under Lebesgue measure.
+
+The script checks types and axiom dependencies for the 13 indexed declarations
+in this scope and six interface and comparison theorems. It exports their dependencies
+with `leanexport` and runs `con-ron --verified`. Omitting `--paired` checks
+the 13 indexed declarations alone. Both modes are local checks. The separate
+Palomar Challenge must state the mathematics independently of project imports.

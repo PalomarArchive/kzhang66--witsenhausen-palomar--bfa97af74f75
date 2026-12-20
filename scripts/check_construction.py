@@ -2,7 +2,7 @@
 
 Run in a freshly prepared construction directory with Lean 4.36.0 and the
 pinned Mathlib on LEAN_PATH, as for lean_queue.py. This checks the existing
-proofs locally. Palomar's statement comparison and preflight are separate.
+proofs locally. Add --paired to replay the joint interface and the explicit comparison lemmas. Palomar's statement comparison and preflight are separate.
 """
 from pathlib import Path
 import os
@@ -12,6 +12,8 @@ import sys
 import tempfile
 
 def main():
+    if sys.argv[1:] not in ([], ["--paired"]):
+        raise SystemExit("Usage: check_construction.py [--paired]")
     scripts = Path(__file__).resolve().parent
     sources = {p.stem for p in Path.cwd().glob("*.lean")} - {"RegistrationChecks"}
     if len(sources) != 202 or not {"V14Theorem31", "V14AllOptimalPairs"} <= sources:
@@ -29,6 +31,17 @@ def main():
         raise SystemExit("Unexpected construction index")
     subprocess.run([sys.executable, str(scripts / "lean_queue.py")], check=True)
     with tempfile.TemporaryDirectory() as tmp:
+        if "--paired" in sys.argv:
+            os.environ["LEAN_PATH"] = tmp + os.pathsep + os.environ["LEAN_PATH"]
+            for module in ("ConstructionPair", "PairStatement", "PairBridge"):
+                source = Path(tmp) / (module + ".lean")
+                source.write_bytes((scripts.parent / "Construction" / source.name).read_bytes())
+                subprocess.run(["lean", "-R", tmp, "-o", str(source.with_suffix(".olean")),
+                                str(source)], check=True)
+            modules.append("PairBridge")
+            names.extend("Wits.Gaussian.V14.Registration." + suffix for suffix in (
+                "construction_and_pairs", "positive_parameters_and_pairs", "rational_construction",
+                "classes_eq", "tests_eq", "joint_explicit"))
         queries = Path(tmp) / "ConstructionChecks.lean"
         queries.write_text("module\n" + "".join(f"import {m}\n" for m in modules)
                            + "".join(f"#check {n}\n#print axioms {n}\n" for n in names))

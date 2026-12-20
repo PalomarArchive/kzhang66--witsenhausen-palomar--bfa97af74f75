@@ -11,11 +11,12 @@ def run(workers):
         imports = []
         with src.open() as stream:
             for line in stream:
-                line = line.strip().removeprefix('public ')
+                line = line.strip().removeprefix('public ').removeprefix('meta ')
                 if line.startswith('import '):
                     name = line.split()[1]
                     if name.split('.')[0] not in ('Mathlib','Init','Lean'):
-                        imports.append(name)
+                        if name not in imports:
+                            imports.append(name)
                 if line.startswith('@[expose] public section'):
                     break
         deps[src.stem] = imports
@@ -36,13 +37,19 @@ def run(workers):
         tmp = Path('.queue.tmp')
         tmp.write_text(json.dumps(state))
         tmp.replace('.queue.json')
-    def build(name, attempt):
+    def current(name):
         obj = Path(name+'.olean')
         inputs = [Path(name+'.lean')] + [Path(d+'.olean') for d in deps[name]]
         stamp = max(p.stat().st_mtime_ns for p in inputs)
         dirty = Path(name+'.building')
         if not dirty.exists() and obj.exists() and obj.stat().st_mtime_ns > stamp:
-            return 0
+            return True
+        return False
+    def build(name, attempt):
+        obj = Path(name+'.olean')
+        inputs = [Path(name+'.lean')] + [Path(d+'.olean') for d in deps[name]]
+        stamp = max(p.stat().st_mtime_ns for p in inputs)
+        dirty = Path(name+'.building')
         dirty.touch()
         log = Path(name+'.log')
         if attempt and log.exists():
@@ -61,6 +68,15 @@ def run(workers):
             obj.unlink(missing_ok=True)
         print(name,code,flush=True)
         return code
+    # Validate all reusable objects in dependency order before assigning work.
+    # Leave stale roots open so their descendants cannot reuse an old import.
+    while ready := graph.get_ready():
+        for name in ready:
+            if current(name):
+                done.add(name)
+                graph.done(name)
+            else:
+                pending.append(name)
     attempts = {}
     last = 0
     with cf.ThreadPoolExecutor(workers) as pool:
@@ -96,4 +112,7 @@ def run(workers):
 if __name__ == '__main__':
     if not Path('V14AllOptimalPairs.lean').is_file():
         raise SystemExit('Run in a generated registration copy')
-    raise SystemExit(run(2))
+    jobs = int(os.environ.get("LEAN_QUEUE_JOBS", "2"))
+    if jobs < 1:
+        raise SystemExit("LEAN_QUEUE_JOBS must be positive")
+    raise SystemExit(run(jobs))
