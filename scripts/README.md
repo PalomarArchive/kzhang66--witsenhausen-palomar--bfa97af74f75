@@ -1,0 +1,19 @@
+# Reproducing the registration copy
+
+From the repository root, use Python 3.10+ and Git. Supply a fresh output directory for each run.
+
+```sh
+python3 scripts/prepare.py --scope construction --out Port
+git apply --check --directory=Port scripts/compatibility.patch
+git apply --directory=Port scripts/compatibility.patch
+```
+
+The script retrieves the published pieces from one fixed Git revision. It verifies the concatenated archive, each of the 12,166 indexed Lean source hashes, and the supplementary proof. It reads the archive in memory without unpacking arbitrary paths. Original inputs stay in the ignored cache. The patch applies only to the working copy.
+
+| Scope | Original modules | Generated files including supplement |
+| --- | ---: | ---: |
+| construction (Theorem 3.1 and corollary) | 201 | 202 |
+| analytic (Sections 2–5 and receiver results) | 983 | 984 |
+| all | 12,166 | 12,171 |
+
+Generation adjusts module visibility and import paths. Two long numerical tables are split between declarations in the full copy. The compatibility patch records further Mathlib API and tactic changes separately. In particular, the old singletons-have-measure-zero hypothesis is named NullSingletonClass in the target Mathlib. The generated files are migration inputs. The table counts files, not successful builds or registered declarations.
