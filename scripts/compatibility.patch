@@ -231,6 +231,26 @@
    obtain ⟨a,he⟩ := represent_receiver (signal_moment p.source_moment.1 ha).2.1 (p.signal_norm ha hc)
    obtain ⟨r,hr,_,hf⟩ := p.family.tests.joint_representation a
    have hd : p.d r = post (p.source.map S) := by rw [d,hr,he]
+--- a/CoverProgram.lean
++++ b/CoverProgram.lean
+@@ -27,7 +27,6 @@
+     apply le_trans _ hl
+     unfold cutoffQ candidate
+     gcongr
+-    norm_num
+   have hg : Tendsto (fun n : ℕ => cutoffQ k hp (6*n)) atTop atTop := by
+     apply tendsto_atTop.2
+     intro b
+--- a/CutoffProgram.lean
++++ b/CutoffProgram.lean
+@@ -65,7 +65,6 @@
+     apply le_trans _ hl
+     unfold candidate
+     gcongr
+-    norm_num
+ 
+ theorem schedule_correct (p : Parameters) {k σ : ℚ} (hk : (k:ℝ) = p.k)
+     (hs : (σ:ℝ) = p.σ) (hp : 0 < σ) :
 --- a/CutoffTails.lean
 +++ b/CutoffTails.lean
 @@ -63,13 +63,13 @@
@@ -615,6 +635,21 @@
    ⟨fun x => gaussianReal_absolutelyContinuous 0 p.Vpos (measure_singleton x)⟩
  
  theorem exact_optimal_rep {S h : ℝ → ℝ} (ha : Admissible p.source S h)
+--- a/OracleArithmetic.lean
++++ b/OracleArithmetic.lean
+@@ -88,7 +88,11 @@
+     exact mul_le_mul_of_nonneg_left (mul_le_mul hz hl hp.le hz'.le) (by exact_mod_cast he.le)
+ 
+ def over (a : Name x) (b : Name y) (hy : 0 < y) : Name (x/y) := by
+-  rw [div_eq_mul_inv];exact a.times (b.invert hy)
++  let r := fun ε : ℚ => (max (b.floor hy) (b.read (ε*(b.floor hy)^2)))⁻¹
++  refine ⟨fun ε => let δ := min 1 (ε/(a.cap+(|r 1|+1)+1)); a.read δ*r δ, ?_⟩
++  intro ε he
++  rw [div_eq_mul_inv x y]
++  exact (a.times (b.invert hy)).ok he
+ 
+ end Name
+ 
 --- a/PaperConstruction.lean
 +++ b/PaperConstruction.lean
 @@ -2,6 +2,7 @@
