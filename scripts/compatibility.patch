@@ -68,6 +68,27 @@
      rw [translated v hd.measurable]
      have hi : Integrable (fun y => v^2*(1*W v y)-2*v*(h y*W v y)) := hv.sub hw
      dsimp only [cv]
+--- a/BitGates.lean
++++ b/BitGates.lean
+@@ -53,7 +53,7 @@
+   induction s using Finset.induction_on with
+   | empty => simpa using (Fits.nat 0)
+   | @insert j s hj ih =>
+-    rw [Finset.sum_insert hj,Finset.card_insert_of_not_mem hj,add_mul,one_mul]
++    rw [Finset.sum_insert hj,Finset.card_insert_of_notMem hj,add_mul,one_mul]
+     exact ((hf j (Finset.mem_insert_self _ _)).add (ih
+       (fun x hx => hf x (Finset.mem_insert_of_mem hx)))).mono (by omega)
+ 
+--- a/BitLoopInput.lean
++++ b/BitLoopInput.lean
+@@ -54,7 +54,6 @@
+     Small q (fun i => f i/((n i:ℚ)+1)) := by
+   apply h.abs.bound
+   intro i
+-  dsimp only
+   rw [abs_div,abs_of_pos (by positivity : (0:ℚ) < n i+1)]
+   exact div_le_self (abs_nonneg _) (le_add_of_nonneg_left (by positivity))
+ 
 --- a/Bootstrap.lean
 +++ b/Bootstrap.lean
 @@ -33,7 +33,7 @@
@@ -1119,6 +1140,27 @@
    have hi := (signal_moment p.source_moment.1 ha).2.1
    have hn := p.signal_norm ha (hc.le.trans ((cost_lower p.Kpos p.zero_policy.1).trans_eq p.zero_policy.2))
    rw [p.optimal_receiver hc]
+--- a/SizeMeshes.lean
++++ b/SizeMeshes.lean
+@@ -58,7 +58,7 @@
+   have h1 := (Exp.const (by norm_num : (0:ℚ) ≤ 20)).mul
+     (((cap_m hm).add (Exp.const (by positivity : (0:ℚ) ≤ σ+1))).add (Exp.const zero_le_one))
+   have h2 := (Exp.const (by norm_num : (0:ℚ) ≤ 100)).mul
+-    (Exp.dyadic (A := 4) (u := fun q => q+4) (by intro q;dsimp;omega))
++    (Exp.dyadic (A := 4) (u := fun q => q+4) (by intro q;omega))
+   have he (i : ℕ) : (qPrecision σ i (m i))⁻¹ =
+       20*((m i:ℚ)+(σ+1)+1)*(100*2^(i+4)) := by
+     unfold qPrecision tolerance Machine.delta
+--- a/SizeTotal.lean
++++ b/SizeTotal.lean
+@@ -46,7 +46,6 @@
+   apply (hC _).trans
+   rw [mul_assoc,← mul_pow]
+   gcongr
+-  · norm_num
+   · exact (hD b hb).2
+ 
+ end Wits.Gaussian.Complexity
 --- a/SmallLoss.lean
 +++ b/SmallLoss.lean
 @@ -21,13 +21,14 @@
