@@ -2,9 +2,12 @@
 
 Run in a freshly prepared construction directory with Lean 4.36.0 and the
 pinned Mathlib on LEAN_PATH, as for lean_queue.py. This checks the existing
-proofs locally. Add --paired to replay the joint interface and the explicit comparison lemmas. Palomar's statement comparison and preflight are separate.
+proofs locally. Add --paired to check the joint theorem with all optimal pairs
+and its explicit comparison lemmas. Both kernels read the same export.
+Palomar's protected statement comparison and preflight are separate.
 """
 from pathlib import Path
+import hashlib
 import os
 import re
 import subprocess
@@ -33,15 +36,42 @@ def main():
     with tempfile.TemporaryDirectory() as tmp:
         if "--paired" in sys.argv:
             os.environ["LEAN_PATH"] = tmp + os.pathsep + os.environ["LEAN_PATH"]
-            for module in ("ConstructionPair", "PairStatement", "PairBridge"):
+            for module in ("ConstructionPair", "PairStatement", "PairBridge",
+                           "OutputStatement", "OutputBridge", "ProgramStatement",
+                           "ProgramBridge", "JointResult"):
                 source = Path(tmp) / (module + ".lean")
                 source.write_bytes((scripts.parent / "Construction" / source.name).read_bytes())
                 subprocess.run(["lean", "-R", tmp, "-o", str(source.with_suffix(".olean")),
                                 str(source)], check=True)
-            modules.append("PairBridge")
+            modules.append("JointResult")
             names.extend("Wits.Gaussian.V14.Registration." + suffix for suffix in (
-                "construction_and_pairs", "positive_parameters_and_pairs", "rational_construction",
-                "classes_eq", "tests_eq", "joint_explicit"))
+                "construction_and_pairs",
+                "positive_parameters_and_pairs",
+                "rational_construction",
+                "classes_eq",
+                "tests_eq",
+                "joint_explicit",
+                "feasible_compare",
+                "value_compare",
+                "grid_compare",
+                "before_compare",
+                "action_compare",
+                "conclusion_compare",
+                "selection_compare",
+                "display_iff",
+                "joint_displayed",
+                "run_eq",
+                "gate_eq",
+                "scan_eq",
+                "output_iff",
+                "joint_iff",
+                "construction_with_all_pairs",
+                "representative_iff",
+                "joint_representatives",
+                "all_positive_joint",
+            ))
+            if len(names) != 37 or len(set(names)) != len(names):
+                raise SystemExit("Unexpected joint declaration list")
         queries = Path(tmp) / "ConstructionChecks.lean"
         queries.write_text("module\n" + "".join(f"import {m}\n" for m in modules)
                            + "".join(f"#check {n}\n#print axioms {n}\n" for n in names))
@@ -50,13 +80,27 @@ def main():
         permitted = {"propext", "Classical.choice", "Quot.sound"}
         for name in names:
             match = re.search(r"'" + re.escape(name) + r"' depends on axioms:\s*\[([^\]]*)\]", result)
+            if f"'{name}' does not depend on any axioms" in result:
+                continue
             if not match or not {s.strip() for s in match[1].split(",")} <= permitted:
                 raise SystemExit(f"Unconfirmed axiom dependencies for {name}")
         stream = Path(tmp) / "construction.ndjson"
         with stream.open("wb") as out:
             subprocess.run([binary / "leanexport", *modules, "--", *names], stdout=out, check=True)
+        def digest():
+            with stream.open("rb") as src:
+                sha = hashlib.sha256()
+                for block in iter(lambda: src.read(1024 * 1024), b""):
+                    sha.update(block)
+                return sha.hexdigest()
+
+        expected = digest()
+        subprocess.run([binary / "leanchecker", "--from-export", stream], check=True)
         subprocess.run([binary / "con-ron", "--verified", "--jobs=2", "--progress=5000",
                         stream], check=True)
+        if digest() != expected:
+            raise SystemExit("The declaration export changed during replay")
+        print(f"Local kernel checks passed for {len(names)} roots. SHA-256 {expected}")
 
 if __name__ == "__main__":
     main()
