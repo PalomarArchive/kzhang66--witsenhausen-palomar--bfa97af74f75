@@ -441,6 +441,28 @@
    ⟨fun x => gaussianReal_absolutelyContinuous 0 p.Vpos (measure_singleton x)⟩
  
  theorem exact_optimal_rep {S h : ℝ → ℝ} (ha : Admissible p.source S h)
+--- a/PaperConstruction.lean
++++ b/PaperConstruction.lean
+@@ -2,6 +2,7 @@
+ Source revision f0e003c66effc42237cb3acd7bde676f989f5a29. Original proofs archived separately.
+ This copy is for toolchain compatibility and statement comparison. -/
+ module
++public import Mathlib.Analysis.SpecialFunctions.Log.Base
+ public import RationalOrder
+ public import RandomSeeds
+ public import FiniteQueries
+--- a/PenaltyTail.lean
++++ b/PenaltyTail.lean
+@@ -24,7 +24,8 @@
+ 
+ theorem mass_sum : HasSum mass 1 := by
+   convert (hasSum_geometric_of_lt_one (r := (1/2:ℝ)) (by norm_num) (by norm_num)).mul_right (1/2) using 1
+-  norm_num
++  · funext i; rw [mass, pow_succ]
++  · norm_num
+ 
+ theorem weights (t : Tests) (j : ℕ) : t.weight j = mass j*(1/2:ℝ)^⌈(t.x j)^2⌉₊ := by
+   rw [Tests.weight,pow_add,mass]
 --- a/PolynomialMesh.lean
 +++ b/PolynomialMesh.lean
 @@ -78,7 +78,7 @@
@@ -546,6 +568,17 @@
    rw [loss_eq]
    unfold post
    field_simp
+--- a/Prescribed.lean
++++ b/Prescribed.lean
+@@ -59,7 +59,7 @@
+     p.edited m N n s S =ᵐ[p.source] S := by
+   have h : ∀ᵐ x ∂p.source, x ∉ range p.x := by
+     rw [ae_iff]
+-    simpa only [not_not] using (countable_range p.x).measure_zero p.source
++    simpa only [not_not, Set.setOf_mem_eq] using (countable_range p.x).measure_zero p.source
+   filter_upwards [h] with x hx
+   exact write_out _ _ _ (fun j _ he => hx ⟨j,he.symm⟩)
+ 
 --- a/Projection.lean
 +++ b/Projection.lean
 @@ -73,7 +73,7 @@
@@ -599,6 +632,17 @@
 -  simpa using (hl.continuous.continuousAt (x := x)).add (continuousAt_id' x)
 +  simpa [Pi.add_def] using (hl.continuous.continuousAt (x := x)).add (continuousAt_id' x)
  end Wits.Gaussian.Parameters
+--- a/RandomSeeds.lean
++++ b/RandomSeeds.lean
+@@ -69,7 +69,7 @@
+     rw [← hm]
+     exact (integrable_map_measure hv.aestronglyMeasurable
+       (ha.prodMk hx).aemeasurable).mpr hi
+-  letI : IsProbabilityMeasure (μ.map a) := isProbabilityMeasure_map ha.aemeasurable
++  letI : IsProbabilityMeasure (μ.map a) := (Measure.isProbabilityMeasure_map_iff ha.aemeasurable).mpr inferInstance
+   have hb := (p.seed_cost hs hh hprod).2
+   rw [← hm,integral_map (ha.prodMk hx).aemeasurable hv.aestronglyMeasurable] at hb
+   exact hb
 --- a/RationalGrid.lean
 +++ b/RationalGrid.lean
 @@ -44,7 +44,7 @@
@@ -610,6 +654,17 @@
    | update _ x y ih => exact Measurable.ite (measurableSet_singleton _) measurable_const ih
  
  theorem RationalStep.rat {f} (hf : RationalStep f) (x : ℝ) : ∃ v : ℚ, f x = v := by
+--- a/RationalOrder.lean
++++ b/RationalOrder.lean
+@@ -66,7 +66,7 @@
+   have h : (Finset.range (size a - 1)).card ≤ (prior a).card := by
+     refine Finset.card_le_card_of_injOn (fun i : ℕ => (i:ℚ)) ?_ (Nat.cast_injective.injOn)
+     intro i hi
+-    rw [Finset.mem_range] at hi
++    rw [Finset.mem_coe, Finset.mem_range] at hi
+     exact mem_prior.mpr (.inl (by rw [size_nat];omega))
+   rw [Finset.card_range] at h
+   unfold index
 --- a/ReceiverCost.lean
 +++ b/ReceiverCost.lean
 @@ -19,7 +19,7 @@
@@ -743,6 +798,41 @@
  
  theorem risk_smooth {h : ℝ → ℝ} {B : ℝ} (hd : Continuous h) (hb : 0 ≤ B)
      (hg : ∀ y, |h y| ≤ 2*|y|+B) : Differentiable ℝ (R h) :=
+--- a/StateExpected.lean
++++ b/StateExpected.lean
+@@ -20,7 +20,7 @@
+ 
+ theorem srcTail_int (m : ℕ) : Integrable (p.srcTail m) p.source :=
+   ((p.source_moment.1.const_mul _).add (integrable_const _)).indicator
+-    (measurableSet_lt measurable_const measurable_id.abs)
++    (measurableSet_lt measurable_const (continuous_id.abs.measurable))
+ 
+ theorem step_int {A : ℝ → ℝ} (ha : RationalStep A) : Integrable A p.source := by
+   obtain ⟨M,hM⟩ := (ha.finite.image (fun x : ℝ => |x|)).bddAbove
+@@ -52,13 +52,13 @@
+       rw [srcTail,indicator_of_mem (show x ∈ {y : ℝ | (m:ℝ)/8 < |y|} from hx),
+         he,zero_sub,abs_neg,abs_of_nonneg hn]
+       exact hu.trans (le_add_of_nonneg_left ha)
+-    rw [srcTail,indicator_of_not_mem (show x ∉ {y : ℝ | (m:ℝ)/8 < |y|} from hx),add_zero]
++    rw [srcTail,indicator_of_notMem (show x ∉ {y : ℝ | (m:ℝ)/8 < |y|} from hx),add_zero]
+     exact hin x (not_lt.mp hx)
+   rw [← integral_sub h1 hC]
+   apply abs_integral_le_integral_abs.trans
+   apply (integral_mono ((h1.sub hC).abs) ((integrable_const a).add h2) h).trans
+   change (∫ x, a + p.srcTail m x ∂p.source) ≤ a+τ
+-  rw [integral_add (integrable_const _) h2,integral_const,measureReal_univ_eq_one,one_smul]
++  rw [integral_add (integrable_const _) h2,integral_const,Measure.real,measure_univ,ENNReal.toReal_one,one_smul]
+   exact add_le_add le_rfl ht
+ 
+ theorem stage_admissible {S d : ℝ → ℝ} (hm : RationalStep S) (hd : RationalStep d)
+@@ -95,7 +95,6 @@
+     (fun x hx => (hc.small x hx).1) (by
+       intro x hx
+       refine ⟨(hc.outside x hx).2,h0 _ _ _,?_⟩
+-      dsimp only
+       rw [(hc.outside x hx).1]
+       exact p.zero_estimate ho.growth x)
+   rw [cost,J_row ha]
 --- a/Strictness.lean
 +++ b/Strictness.lean
 @@ -61,7 +61,6 @@
