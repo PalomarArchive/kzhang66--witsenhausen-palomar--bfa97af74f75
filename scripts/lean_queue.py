@@ -14,7 +14,7 @@ def run(workers):
                 line = line.strip().removeprefix('public ')
                 if line.startswith('import '):
                     name = line.split()[1]
-                    if name.split('.')[0] not in ('Mathlib','Init'):
+                    if name.split('.')[0] not in ('Mathlib','Init','Lean'):
                         imports.append(name)
                 if line.startswith('@[expose] public section'):
                     break

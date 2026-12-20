@@ -115,3 +115,80 @@
  
  def all4 (f : ℝ → ℝ) : Prop := ∃ a b c d e : ℝ,
    0 < a ∧ 0 < b ∧ 0 < c ∧ 0 < d ∧ 0 < e ∧
+--- a/V14PhaseFast1Compute.lean
++++ b/V14PhaseFast1Compute.lean
+@@ -2,6 +2,8 @@
+ Source revision f0e003c66effc42237cb3acd7bde676f989f5a29. Original proofs archived separately.
+ This copy is for toolchain compatibility and statement comparison. -/
+ module
++public import Lean.Elab.Term
++meta import V14PhaseFast1Raw
+ public import Mathlib.Lean.Expr.Basic
+ public import V14PhaseFast1Raw
+ 
+--- a/V14PhaseFast2Compute.lean
++++ b/V14PhaseFast2Compute.lean
+@@ -2,6 +2,8 @@
+ Source revision f0e003c66effc42237cb3acd7bde676f989f5a29. Original proofs archived separately.
+ This copy is for toolchain compatibility and statement comparison. -/
+ module
++public import Lean.Elab.Term
++meta import V14PhaseFast2Raw
+ public import Mathlib.Lean.Expr.Basic
+ public import V14PhaseFast2Raw
+ 
+--- a/V14PhaseFast3Compute.lean
++++ b/V14PhaseFast3Compute.lean
+@@ -2,6 +2,8 @@
+ Source revision f0e003c66effc42237cb3acd7bde676f989f5a29. Original proofs archived separately.
+ This copy is for toolchain compatibility and statement comparison. -/
+ module
++public import Lean.Elab.Term
++meta import V14PhaseFast3Raw
+ public import Mathlib.Lean.Expr.Basic
+ public import V14PhaseFast3Raw
+ 
+--- a/V14PhaseFast4Compute.lean
++++ b/V14PhaseFast4Compute.lean
+@@ -2,6 +2,8 @@
+ Source revision f0e003c66effc42237cb3acd7bde676f989f5a29. Original proofs archived separately.
+ This copy is for toolchain compatibility and statement comparison. -/
+ module
++public import Lean.Elab.Term
++meta import V14PhaseFast4Raw
+ public import Mathlib.Lean.Expr.Basic
+ public import V14PhaseFast4Raw
+ 
+--- a/V14PhaseFast5Compute.lean
++++ b/V14PhaseFast5Compute.lean
+@@ -2,6 +2,8 @@
+ Source revision f0e003c66effc42237cb3acd7bde676f989f5a29. Original proofs archived separately.
+ This copy is for toolchain compatibility and statement comparison. -/
+ module
++public import Lean.Elab.Term
++meta import V14PhaseFast5Raw
+ public import Mathlib.Lean.Expr.Basic
+ public import V14PhaseFast5Raw
+ 
+--- a/V14PhaseFast6Compute.lean
++++ b/V14PhaseFast6Compute.lean
+@@ -2,6 +2,8 @@
+ Source revision f0e003c66effc42237cb3acd7bde676f989f5a29. Original proofs archived separately.
+ This copy is for toolchain compatibility and statement comparison. -/
+ module
++public import Lean.Elab.Term
++meta import V14PhaseFast6Raw
+ public import Mathlib.Lean.Expr.Basic
+ public import V14PhaseFast6Raw
+ 
+--- a/V14PhaseTestFast0Compute.lean
++++ b/V14PhaseTestFast0Compute.lean
+@@ -2,6 +2,8 @@
+ Source revision f0e003c66effc42237cb3acd7bde676f989f5a29. Original proofs archived separately.
+ This copy is for toolchain compatibility and statement comparison. -/
+ module
++public import Lean.Elab.Term
++meta import V14PhaseTestFast0Raw
+ public import Mathlib.Lean.Expr.Basic
+ public import V14PhaseTestFast0Raw
+ 

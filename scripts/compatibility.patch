@@ -68,6 +68,25 @@
      rw [translated v hd.measurable]
      have hi : Integrable (fun y => v^2*(1*W v y)-2*v*(h y*W v y)) := hv.sub hw
      dsimp only [cv]
+--- a/BitEntry.lean
++++ b/BitEntry.lean
+@@ -45,7 +45,7 @@
+   apply (hl.add (Small.const (2*(σ+1)))).bound
+   intro i
+   exact (point_bound hs (sz X M i) (X.stream i) (u i) (qPrecision σ (X.stage i) (rad X M i)/2)).trans
+-    (add_le_add_right (mul_le_mul_of_nonneg_left (hu i) (by norm_num : (0:ℚ) ≤ 2)) _)
++    (add_le_add_left (mul_le_mul_of_nonneg_left (hu i) (by norm_num : (0:ℚ) ≤ 2)) _)
+ 
+ theorem Setup.receiverAt (h : Setup X M) (hs : 0 < σ) (hn : FastN X n) :
+     Tab X (rad X M) n (fun i j => pointQ σ (sz X M i) (X.stream i)
+@@ -58,6 +58,7 @@
+ 
+ theorem Setup.receiver (h : Setup X M) (hs : 0 < σ) :
+     Tab X (rad X M) (os X M σ) (values X M σ) := by
++  unfold values os entriesQ
+   simpa only [values,entriesQ,sz,os,rad,Function.comp_apply] using h.receiverAt hs (h.obs hs)
+ 
+ theorem mass_abs {x y : ℚ} (he : x ≤ y) (n : ℕ) : |mass x y n| ≤ 2 := by
 --- a/BitGates.lean
 +++ b/BitGates.lean
 @@ -53,7 +53,7 @@
@@ -89,6 +108,29 @@
    rw [abs_div,abs_of_pos (by positivity : (0:ℚ) < n i+1)]
    exact div_le_self (abs_nonneg _) (le_add_of_nonneg_left (by positivity))
  
+--- a/BitRadius.lean
++++ b/BitRadius.lean
+@@ -25,7 +25,6 @@
+   apply le_trans _ hl
+   unfold cutoffQ candidate
+   gcongr
+-  norm_num
+ 
+ theorem stop_linear_aux (k : ℚ) (hs : 0 < σ) (hl : Linear X.stage q) :
+     Linear X.stage (fun i => stopQ k hs (q i)) := by
+--- a/BitTariff.lean
++++ b/BitTariff.lean
+@@ -37,7 +37,9 @@
+     t + y*block z ≤ tariff z := by
+   have hx : x ≤ z := by omega
+   have he : t ≤ x*block z := h.trans (Nat.mul_le_mul_left _ (block_mono hx))
+-  exact (Nat.add_le_add_right he _).trans (by rw [← add_mul];exact Nat.mul_le_mul_right _ hy)
++  calc
++    _ ≤ x*block z + y*block z := Nat.add_le_add he (le_refl _)
++    _ ≤ tariff z := by rw [← add_mul]; exact Nat.mul_le_mul_right (block z) hy
+ 
+ theorem collect_one (h : t ≤ tariff x) : t + block (x+1) ≤ tariff (x+1) := by
+   simpa using collect h (show x+1 ≤ x+1 from le_rfl)
 --- a/Bootstrap.lean
 +++ b/Bootstrap.lean
 @@ -33,7 +33,7 @@
