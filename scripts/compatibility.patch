@@ -99,6 +99,69 @@
    exact (Real.le_log_iff_exp_le (Zpos μ y)).mp (by linarith)
  
  theorem normalized_floor (hi : Integrable (fun u : ℝ => u^2) μ)
+--- a/CellFormula.lean
++++ b/CellFormula.lean
+@@ -37,7 +37,7 @@
+       (slot a u n i).indicator (fun _ => g (v i)-g 0) z := by
+   let y := (a:ℝ)*z+u
+   have h0 (i : ℤ) (h : i ≠ label n y) : (slot a u n i).indicator (fun _ => g (v i)-g 0) z = 0 :=
+-    indicator_of_not_mem (fun hh => h (((slot_iff ha u n i z).mp hh).symm)) _
++    indicator_of_notMem (fun hh => h (((slot_iff ha u n i z).mp hh).symm)) _
+   by_cases h : |y| ≤ m
+   · have hj : label n y ∈ labels m n :=
+       (cell_test _ _ _).mpr ⟨(abs_le.mp h).1,lt_of_le_of_ne (abs_le.mp h).2 hz⟩
+@@ -48,7 +48,7 @@
+     h (abs_le.mpr ⟨((cell_test _ _ _).mp hj).1,((cell_test _ _ _).mp hj).2.le⟩)
+   rw [Finset.sum_eq_zero (fun i hi => h0 i (fun he => hn (he ▸ hi))),table,if_neg h,add_zero]
+ 
+-theorem integral_table (μ : Measure ℝ) [IsProbabilityMeasure μ] [NoAtoms μ]
++theorem integral_table (μ : Measure ℝ) [IsProbabilityMeasure μ] [NullSingletonClass μ]
+     {a : ℚ} (ha : 0 < a) (u : ℚ) (m n : ℕ) (v : ℤ → ℚ) (g : ℝ → ℝ) :
+     (∫ z, g (table m n v ((a:ℝ)*z+u)) ∂μ) = g 0 + ∑ i ∈ labels m n,
+       μ.real (slot a u n i)*(g (v i)-g 0) := by
+@@ -67,8 +67,8 @@
+       (fun z => g 0 + ∑ i ∈ labels m n, f i z) := by
+     filter_upwards [hn] with z hz
+     exact cell_sum ha u m n v g z hz
+-  rw [integral_congr_ae he,integral_add (integrable_const _) (integrable_finset_sum _ hi),
+-    integral_finset_sum _ hi]
++  rw [integral_congr_ae he,integral_add (integrable_const _) (integrable_finsetSum _ hi),
++    integral_finsetSum _ hi]
+   simp [f,slot,integral_indicator_const _ measurableSet_Ico,smul_eq_mul]
+ 
+ theorem signal_integral (p : Parameters) (m n : ℕ) (v : ℤ → ℚ) :
+@@ -79,7 +79,7 @@
+ theorem risk_integral (m n : ℕ) (v : ℤ → ℚ) (u : ℚ) :
+     R (table m n v) u = (u:ℝ)^2+∑ i ∈ labels m n, noise.real (slot 1 u n i)*
+       (((u:ℝ)-v i)^2-(u:ℝ)^2) := by
+-  letI : NoAtoms noise := ⟨fun x => gaussianReal_absolutelyContinuous 0 one_ne_zero (measure_singleton x)⟩
++  letI : NullSingletonClass noise := ⟨fun x => gaussianReal_absolutelyContinuous 0 one_ne_zero (measure_singleton x)⟩
+   simpa [R,noise,add_comm] using integral_table noise (a := 1) (by norm_num) u m n v
+     (fun x => ((u:ℝ)-x)^2)
+ end Wits.Gaussian.Quad
+--- a/CellMass.lean
++++ b/CellMass.lean
+@@ -35,9 +35,10 @@
+   have he (x : ℝ) : gaussianPDFReal 0 (⟨p.σ^2,sq_nonneg _⟩ : ℝ≥0) x =
+       p.σ⁻¹ * gaussianPDFReal 0 1 (x*p.σ⁻¹) := by
+     simp only [gaussianPDFReal,NNReal.coe_mk,NNReal.coe_one,sub_zero,mul_one]
++    change (Real.sqrt (2 * Real.pi * p.σ^2))⁻¹ * Real.exp (-x^2/(2*p.σ^2)) = _
+     rw [Real.sqrt_mul (by positivity : 0 ≤ 2*Real.pi), Real.sqrt_sq hs.le,
+       show -x^2/(2*p.σ^2) = -(x*p.σ⁻¹)^2/2 by simp only [mul_pow,inv_pow,div_eq_mul_inv,mul_inv_rev];ring]
+-    field_simp; ring
++    field_simp
+   rw [Parameters.source,cell_integral p.Vpos hab,noise,cell_integral one_ne_zero
+     (div_le_div_of_nonneg_right hab hs.le)]
+   simp_rw [he]
+@@ -54,7 +55,7 @@
+     by_cases hx : x ∈ s
+     · rw [indicator_of_mem hx,sub_self]
+       positivity
+-    rw [indicator_of_not_mem hx,sub_zero,le_div_iff₀ (by positivity),one_mul]
++    rw [indicator_of_notMem hx,sub_zero,le_div_iff₀ (by positivity),one_mul]
+     have ha : m ≤ |x| := le_of_not_gt (fun hu => hx ⟨(abs_lt.mp hu).1.le,(abs_lt.mp hu).2⟩)
+     simpa using pow_le_pow_left₀ hm.le ha 2
+   have hu := (integrable_const (μ := noise) (1:ℝ)).indicator
 --- a/Centering.lean
 +++ b/Centering.lean
 @@ -11,6 +11,7 @@
@@ -377,6 +440,15 @@
  
  def multiplier (m : ℝ) := (1+2*(m+2*p.σ)^4)*m
  
+--- a/IntervalQuad.lean
++++ b/IntervalQuad.lean
+@@ -93,5 +93,5 @@
+   unfold L R step factor
+   push_cast
+   have h : (0:ℝ) < n := by positivity
+-  exact le_of_eq (by field_simp;ring)
++  exact le_of_eq (by field_simp)
+ end Wits.Gaussian.Quad
 --- a/Jensen.lean
 +++ b/Jensen.lean
 @@ -32,7 +32,7 @@
@@ -440,6 +512,17 @@
    rw [show P σ a = _ from funext (P_sum σ a)]
    exact hd.deriv
  
+--- a/KernelApprox.lean
++++ b/KernelApprox.lean
+@@ -51,7 +51,7 @@
+     rw [← Real.exp_nat_mul,shape]
+     unfold u y
+     congr 1
+-    field_simp; ring
++    field_simp
+   rw [h4,h5,abs_of_nonneg (sub_nonneg.mpr (pow_le_pow_left₀ (Real.exp_pos _).le h1.1 n))]
+   refine h3.trans ?_
+   unfold u y
 --- a/Model.lean
 +++ b/Model.lean
 @@ -2,6 +2,7 @@

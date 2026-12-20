@@ -32,3 +32,20 @@ python3 scripts/targets.py Port
 ```
 
 The last command generates RegistrationChecks.lean with type and axiom queries for the 32 declarations. It also works on narrower scopes and selects only modules present there. The numerical patch applies to the full scope only. Patches record the migration work to date. A clean build and comparison against the original types are required before submitting a result. Items labelled 6.1-conditional retain the hypotheses in their statements. The numerical upper bound and the weaker unconditional lower bound have their own entries.
+
+## Incremental migration builds
+
+From the generated Port directory, with Lean 4.36.0, the Mathlib revision
+in Selection/lakefile.toml and its built dependencies on LEAN_PATH, run
+`LEAN_PATH="$PWD:$LEAN_PATH" python3 ../scripts/lean_queue.py` on Linux
+with GNU timeout. Use a fresh directory after changing the toolchain,
+dependencies or import graph. Keep sources unchanged during a pass.
+
+The queue runs up to two Lean processes. After independent work drains,
+it retries timeouts and selected process interruptions serially, at most
+twice per module. Proof errors require a source fix. Rerun after fixing
+them. The queue skips current objects using source and import timestamps.
+The local .queue.json records progress, failed modules and, at the end,
+blocked dependents. A failed or incomplete build exits nonzero.
+RegistrationChecks, when generated, runs last. This local build does
+not perform Palomar comparison or submit any result.
