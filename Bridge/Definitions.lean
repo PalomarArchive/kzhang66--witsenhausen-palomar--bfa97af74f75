@@ -120,14 +120,19 @@ maximum, hence the first `2 N²` bits hold `N` bits for each of the first `N` it
 def bitRow (r : Stream) (family : Bool) (j : ℕ) : Stream :=
   fun l => r (2 * Nat.pair j l + family.toNat)
 
-/-- The normalized observation density encoded by `r`, an entire function given by its
-Taylor series with bounded coefficients. -/
+/-- The trial function `P_r` encoded by `r`, an entire function with `P_r(0) = 1` given by
+its Taylor series with bounded coefficients. The normalized observation density
+`p_s / p_s(0)` of every signal `s` with `E s(X)² ≤ 4 σ²` has this form. In general `P_r` need
+not come from a density, and it can take negative values. -/
 def encodedDensity (σ : ℝ) (r : Stream) (y : ℝ) : ℝ :=
   1 + ∑' j : ℕ, 4 * Real.exp (2 * σ ^ 2) * (2 / (Nat.sqrt (j + 1) : ℝ)) ^ (j + 1) *
     digitValue (bitRow r false j) * y ^ (j + 1)
 
-/-- The receiver `d_r(y) = y + P'(y) / P(y)` of the encoded density `P`. The denominator is
-kept positive and the quotient is clipped, which is inactive for optimal receivers. -/
+/-- The receiver `d_r` built from `P_r`. If `P_r = p_s / p_s(0)` for a signal `s`, its fitted
+receiver is `y + P_r'(y) / P_r(y)`. For an arbitrary stream the same formula is used with two
+modifications. The denominator is at least `exp (-y² - 4 (σ + 1)²) / 4`, and the quotient is
+clipped to absolute value at most `|y| + 2 (σ + 1)`. Thus, every stream gives a receiver of
+linear growth. -/
 def encodedReceiver (σ : ℝ) (r : Stream) (y : ℝ) : ℝ :=
   y + max (-(|y| + 2 * (σ + 1))) (min (|y| + 2 * (σ + 1))
     (deriv (encodedDensity σ r) y /
@@ -219,7 +224,7 @@ def ApproachesSwitch (B : ℕ → ℝ → ℝ) (c a b : ℝ) : Prop :=
 def latticeError (σ w : ℝ) : ℝ :=
   ∫ x, Metric.infDist x (range fun n : ℤ => w * (n : ℝ)) ^ 2 ∂source σ
 
-/-! ## The cost of implementing the first control law -/
+/-! ## The cost of constraining the signal or the first control law -/
 
 /-- The density of `N(0, σ²)`. -/
 def sourceDensity (σ x : ℝ) : ℝ := gaussianPDFReal 0 ⟨σ ^ 2, sq_nonneg σ⟩ x
