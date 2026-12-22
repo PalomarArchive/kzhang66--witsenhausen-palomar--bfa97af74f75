@@ -34,8 +34,9 @@ The file has four parts.
   and `σ` to rational tables and bounds. Its value is supplied by the solution. The
   theorems below specify what it returns.
 * Jumps of optimal signals (Theorems 4.1, 4.2 and 4.3).
-* The cost of implementing the first law with finitely many values, with bounded gain, or
-  with finitely many affine pieces (Theorems 5.1, 5.2 and 5.4, Proposition 5.3).
+* The excess cost when the signal has finitely many values (Theorem 5.1) or finitely many
+  affine pieces (Theorem 5.4, Proposition 5.3), and when the first control law has a bounded
+  Lipschitz constant (Theorem 5.2).
 
 Stage `n = 0, 1, 2, …` here is stage `q = n + 1` of the paper. The statements below cover the
 size and the outputs of the searches. The paper's bounds on bit operations for rational
@@ -226,14 +227,19 @@ maximum, hence the first `2 N²` bits hold `N` bits for each of the first `N` it
 def bitRow (r : Stream) (family : Bool) (j : ℕ) : Stream :=
   fun l => r (2 * Nat.pair j l + family.toNat)
 
-/-- The normalized observation density encoded by `r`, an entire function given by its
-Taylor series with bounded coefficients. -/
+/-- The trial function `P_r` encoded by `r`, an entire function with `P_r(0) = 1` given by
+its Taylor series with bounded coefficients. The normalized observation density
+`p_s / p_s(0)` of every signal `s` with `E s(X)² ≤ 4 σ²` has this form. In general `P_r` need
+not come from a density, and it can take negative values. -/
 def encodedDensity (σ : ℝ) (r : Stream) (y : ℝ) : ℝ :=
   1 + ∑' j : ℕ, 4 * Real.exp (2 * σ ^ 2) * (2 / (Nat.sqrt (j + 1) : ℝ)) ^ (j + 1) *
     digitValue (bitRow r false j) * y ^ (j + 1)
 
-/-- The receiver `d_r(y) = y + P'(y) / P(y)` of the encoded density `P`. The denominator is
-kept positive and the quotient is clipped, which is inactive for optimal receivers. -/
+/-- The receiver `d_r` built from `P_r`. If `P_r = p_s / p_s(0)` for a signal `s`, its fitted
+receiver is `y + P_r'(y) / P_r(y)`. For an arbitrary stream the same formula is used with two
+modifications. The denominator is at least `exp (-y² - 4 (σ + 1)²) / 4`, and the quotient is
+clipped to absolute value at most `|y| + 2 (σ + 1)`. Thus, every stream gives a receiver of
+linear growth. -/
 def encodedReceiver (σ : ℝ) (r : Stream) (y : ℝ) : ℝ :=
   y + max (-(|y| + 2 * (σ + 1))) (min (|y| + 2 * (σ + 1))
     (deriv (encodedDensity σ r) y /
@@ -449,11 +455,12 @@ def ApproachesSwitch (B : ℕ → ℝ → ℝ) (c a b : ℝ) : Prop :=
     |y - c| < ε ∧ |leftValue (B n) y - a| < ε ∧ |B n y - b| < ε
 
 /-- **Theorem 3.5.** Refit the receiver to the signal returned at stage `n`, and let `Γ` be
-the cost of a proposed signal `a` with this receiver minus the lower bound `L`. Then `Γ`
-bounds the distance between the actions of `a` and of the returned signal, each with its
-fitted receiver. The constants depend only on `k` and `σ`. For any sequence of proposed
-signals, the actions converge to those of the optimal pair of Theorem 3.1 if and only if
-`Γ → 0`. The best responses `B n` to the refitted receivers have this property. They
+the cost of a proposed signal `a` with this receiver minus the lower bound `L`. Then `Γ` and
+the gap `U - L` bound the distance between the actions of `a` and of the returned signal,
+each with its fitted receiver. Here `a` is any Borel signal with finite second moment, and
+`Γ` is defined by real integrals. The constants depend only on `k` and `σ`. For any sequence
+of proposed signals, the actions converge to those of the optimal pair of Theorem 3.1 if and
+only if `Γ → 0`. The best responses `B n` to the refitted receivers have this property. They
 converge with two derivatives where the minimizer is unique and the optimal signal is
 analytic, and they approach each switch with exactly two nondegenerate minimizers. -/
 theorem signal_test (k σ : ℝ) (hk : 0 < k) (hσ : 0 < σ) :
@@ -557,7 +564,7 @@ theorem small_weight_jumps (k σ : ℕ → ℝ) (hk : ∀ n, 0 < k n) (hσ : ∀
             (σ n / √(D n))) atTop (𝓝 0) := by
   sorry
 
-/-! ## The cost of implementing the first control law -/
+/-! ## The cost of constraining the signal or the first control law -/
 
 /-- The density of `N(0, σ²)`. -/
 def sourceDensity (σ x : ℝ) : ℝ := gaussianPDFReal 0 ⟨σ ^ 2, sq_nonneg σ⟩ x
@@ -581,8 +588,8 @@ def levelCoeff (k σ : ℝ) (t : ℝ → ℝ) : ℝ := k ^ 2 / 12 * (∫ x, cell
 constants for every `N`, and `N² (J_N - J⋆)` tends to the minimum of `A(t)` over the optimal
 signals. This minimum is positive. Every mean square limit of `N`-level signals with cost
 `J_N + o(N^{-2})` attains it. For each optimal `t` there are nondecreasing `N`-level signals
-with coefficient `A(t)` whose number of values on each interval is proportional to the
-integral of `(f t')^{1/3}`. -/
+with coefficient `A(t)` whose fraction of values on each interval tends to the share of that
+interval in the integral of `(f t')^{1/3}`. -/
 theorem finite_levels (k σ : ℝ) (hk : 0 < k) (hσ : 0 < σ) :
     (∀ N : ℕ, 1 ≤ N →
       2 * gaussianPDFReal 0 1 1 / (3 * (1 + (13 + 144 * σ ^ 2) / k ^ 2)) *

@@ -11,12 +11,16 @@ project:
     tables. Every search bounds the optimal cost and the cost of the returned pair on both sides,
     and both control actions converge in mean square, along the entire sequence, to those of one
     globally optimal pair, without assuming that the optimum is unique. The same searches
-    characterize all globally optimal pairs up to null sets and approximate their actions. The
-    formalization also proves the regularity and the branch structure of optimal signals, the
-    existence of two jumps near the classical parameters and of infinitely many jumps in each tail,
-    the cost and the spacing of the jumps as the effort weight tends to zero, and the sharp leading
-    cost of implementing the first control law with finitely many values, with bounded gain or with
-    finitely many affine pieces.
+    characterize all globally optimal pairs up to null sets and approximate their actions. Moreover,
+    every right-continuous optimal signal is strictly increasing, and is analytic off finitely many
+    points of each compact interval. Near the classical parameters it has at least two jumps, and it
+    has infinitely many jumps in each tail if the effort weight is at most 0.21 and the standard
+    deviation is at least 4.99. As the effort weight k tends to zero, the formalization gives the
+    leading term of the optimal cost uniformly over the standard deviation sigma, together with the
+    number and the heights of the large jumps when sigma / sqrt(log(1/k)) tends to infinity. It also
+    gives the sharp leading term of the excess cost when the signal s(x) is restricted to finitely
+    many values or to finitely many affine pieces, and when the first control law s(x) - x has a
+    bounded Lipschitz constant.
   authors:
     - "Kaiqing Zhang"
   license: "Apache-2.0"
@@ -121,21 +125,13 @@ status:
 automation:
   methods:
     - method: "agent"
-      models: ["GPT-6.3 Astra (OpenAI)", "earlier OpenAI GPT models", "earlier Anthropic Claude models"]
+      models: ["GPT-6.3 Astra (OpenAI)", "Claude Opus 5.6 (Anthropic)", "earlier OpenAI and Anthropic models"]
       framework: "n/a"
       tool_setup: >-
-        AI-assisted derivations, proofs and Lean programming for the paper and for the original Lean
-        4.19 library, directed by the human author.
-    - method: "agent"
-      models: ["GPT-6.3 Astra (OpenAI)", "Claude Opus 5.6 (Anthropic)"]
-      framework: "n/a"
-      tool_setup: >-
-        AI-assisted port of the library to Lean 4.36, which GPT-6.3 Astra began and Claude completed.
-        Claude wrote Challenge.lean, Solution.lean, the modules in Bridge/ and this metadata.
+        AI-assisted derivations, proofs and Lean programming, directed by the human author.
   spend_usd: "not tracked"
   notes: >-
-    The human author directed the work and is responsible for it. Most proof techniques in the paper
-    were developed by AI models under his direction, as the paper states.
+    The human author directed the work and is responsible for it.
 
 fidelity:
   divergences: >-
@@ -143,15 +139,16 @@ fidelity:
     Challenge. Its value in the Solution is a program on rational numbers, and the theorems
     uniform_evaluation and selection_rule specify its outputs. The Challenge states the size and the
     outputs of the searches but not the numbers of bit operations. The constants in uniform_evaluation
-    and action_cover may depend on the given rational approximations of the parameters. Lemma 2.2 is
+    and action_cover may depend on the given rational approximations of the parameters. The excess in
+    signal_test is a mathematical certificate, defined by real integrals for arbitrary Borel signals
+    with finite second moment. The pointwise properties of optimal signals are stated for
+    right-continuous versions. Lemma 2.2 is
     stated for optimal signals, without its remark on the receivers of other signals. Theorem 4.3 takes
     the limits along arbitrary sequences of parameters. Theorem 5.1 allows signals that are not sorted,
     and Theorems 5.1, 5.2 and 5.4 treat every mean square limit of asymptotically optimal signals.
 
 review:
   status: "agent-reviewed"
-  reviewers:
-    - "Claude Opus 5.6 (Anthropic)"
   notes: >-
     Each compared statement was checked against the text of the paper. A script compared all 6,179
     declarations of the ported library with their originals. The original library was rebuilt from its

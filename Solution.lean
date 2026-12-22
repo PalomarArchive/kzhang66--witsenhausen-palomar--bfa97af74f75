@@ -232,11 +232,12 @@ theorem action_cover (k σ : ℝ) (hk : 0 < k) (hσ : 0 < σ) (f g : ℕ → ℚ
   Bridge.action_cover k σ hk hσ f g hf hg
 
 /-- **Theorem 3.5.** Refit the receiver to the signal returned at stage `n`, and let `Γ` be
-the cost of a proposed signal `a` with this receiver minus the lower bound `L`. Then `Γ`
-bounds the distance between the actions of `a` and of the returned signal, each with its
-fitted receiver. The constants depend only on `k` and `σ`. For any sequence of proposed
-signals, the actions converge to those of the optimal pair of Theorem 3.1 if and only if
-`Γ → 0`. The best responses `B n` to the refitted receivers have this property. They
+the cost of a proposed signal `a` with this receiver minus the lower bound `L`. Then `Γ` and
+the gap `U - L` bound the distance between the actions of `a` and of the returned signal,
+each with its fitted receiver. Here `a` is any Borel signal with finite second moment, and
+`Γ` is defined by real integrals. The constants depend only on `k` and `σ`. For any sequence
+of proposed signals, the actions converge to those of the optimal pair of Theorem 3.1 if and
+only if `Γ → 0`. The best responses `B n` to the refitted receivers have this property. They
 converge with two derivatives where the minimizer is unique and the optimal signal is
 analytic, and they approach each switch with exactly two nondegenerate minimizers. -/
 theorem signal_test (k σ : ℝ) (hk : 0 < k) (hσ : 0 < σ) :
@@ -338,8 +339,8 @@ theorem small_weight_jumps (k σ : ℕ → ℝ) (hk : ∀ n, 0 < k n) (hσ : ∀
 constants for every `N`, and `N² (J_N - J⋆)` tends to the minimum of `A(t)` over the optimal
 signals. This minimum is positive. Every mean square limit of `N`-level signals with cost
 `J_N + o(N^{-2})` attains it. For each optimal `t` there are nondecreasing `N`-level signals
-with coefficient `A(t)` whose number of values on each interval is proportional to the
-integral of `(f t')^{1/3}`. -/
+with coefficient `A(t)` whose fraction of values on each interval tends to the share of that
+interval in the integral of `(f t')^{1/3}`. -/
 theorem finite_levels (k σ : ℝ) (hk : 0 < k) (hσ : 0 < σ) :
     (∀ N : ℕ, 1 ≤ N →
       2 * gaussianPDFReal 0 1 1 / (3 * (1 + (13 + 144 * σ ^ 2) / k ^ 2)) *
