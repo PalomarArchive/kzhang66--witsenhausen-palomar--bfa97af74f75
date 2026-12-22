@@ -1,0 +1,28 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "Witsenhausen.compactness",
+    "Witsenhausen.branch_geometry",
+    "Witsenhausen.receivers_separate",
+    "Witsenhausen.receivers_may_agree_at_zero",
+    "Witsenhausen.universal_comparison",
+    "Witsenhausen.uniform_evaluation",
+    "Witsenhausen.selection_rule",
+    "Witsenhausen.global_construction",
+    "Witsenhausen.all_optimal_pairs",
+    "Witsenhausen.action_cover",
+    "Witsenhausen.signal_test",
+    "Witsenhausen.two_jumps",
+    "Witsenhausen.two_discontinuities",
+    "Witsenhausen.tail_jumps",
+    "Witsenhausen.small_weight_cost",
+    "Witsenhausen.small_weight_jumps",
+    "Witsenhausen.finite_levels",
+    "Witsenhausen.gain_constraint",
+    "Witsenhausen.affine_projection",
+    "Witsenhausen.affine_pieces"
+  ],
+  "definition_names": ["Witsenhausen.construct"],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"]
+}

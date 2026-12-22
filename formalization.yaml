@@ -1,0 +1,186 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "A constructive solution to Witsenhausen's counterexample"
+  description: >-
+    Witsenhausen's counterexample is a linear quadratic Gaussian control problem in which two
+    controllers have different information and a nonlinear pair of control laws can outperform every
+    affine pair. For all positive values of the effort weight and of the standard deviation of the
+    state, this formalization constructs a globally optimal pair from finite searches over rational
+    tables. Every search bounds the optimal cost and the cost of the returned pair on both sides,
+    and both control actions converge in mean square, along the entire sequence, to those of one
+    globally optimal pair, without assuming that the optimum is unique. The same searches
+    characterize all globally optimal pairs up to null sets and approximate their actions. The
+    formalization also proves the regularity and the branch structure of optimal signals, the
+    existence of two jumps near the classical parameters and of infinitely many jumps in each tail,
+    the cost and the spacing of the jumps as the effort weight tends to zero, and the sharp leading
+    cost of implementing the first control law with finitely many values, with bounded gain or with
+    finitely many affine pieces.
+  authors:
+    - "Kaiqing Zhang"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "Kaiqing Zhang"
+
+classification:
+  arxiv: ["math.OC", "eess.SY"]
+  msc2020: ["93E20", "93A14", "49J55"]
+
+sources:
+  - title: "A Constructive Solution to Witsenhausen's Counterexample"
+    authors:
+      - "GPT-6.3 Astra (OpenAI)"
+      - "Kaiqing Zhang"
+    id: "doi:10.5281/zenodo.25402366"
+    type: "paper"
+    location: "https://github.com/kzhang66/kzhang66.github.io/blob/fa45a5cc616ef5d317e7a691380f3e1f3716d66f/assets/Witsenhausen-Counterexample/main.pdf"
+    relationship: "formalizes"
+    note: >-
+      Preprint, version 14 of December 18, 2026. The compared statements are its numbered results in
+      Sections 2-5, the corollary to Theorem 3.1 and two results on fitted receivers.
+    author_endorsement: "participated"
+  - title: "A counterexample in stochastic optimum control"
+    authors:
+      - "Hans S. Witsenhausen"
+    id: "doi:10.1137/0306011"
+    type: "paper"
+    location: "SIAM Journal on Control 6(1):131-147, 1968"
+    relationship: "background"
+    note: >-
+      Introduces the problem, proves that an optimal pair exists and that affine laws need not be
+      optimal.
+  - title: "Witsenhausen's counterexample: A view from optimal transport theory"
+    authors:
+      - "Yihong Wu"
+      - "Sergio Verdú"
+    id: "doi:10.1109/CDC.2011.6160829"
+    type: "paper"
+    location: "IEEE Conference on Decision and Control and European Control Conference, 5732-5737, 2011"
+    relationship: "background"
+    note: >-
+      Shows that an optimal signal is strictly increasing and piecewise analytic, which Lemma 2.2
+      includes.
+  - title: "Finite model approximations and asymptotic optimality of quantized policies in decentralized stochastic control"
+    authors:
+      - "Naci Saldi"
+      - "Serdar Yüksel"
+      - "Tamás Linder"
+    id: "doi:10.1109/TAC.2016.2613902"
+    type: "paper"
+    location: "IEEE Transactions on Automatic Control 62(5):2360-2373, 2017"
+    relationship: "background"
+    note: "Proves that the optimal costs of suitable finite models converge to the optimal cost."
+  - title: "Optimal strategies and exact costs in Witsenhausen's counterexample"
+    authors:
+      - "David Ganz"
+    type: "paper"
+    location: "https://hexagonmath.org/2612.02440v1"
+    relationship: "background"
+    note: "Independent work, posted on December 15, 2026, that also constructs globally optimal control laws."
+
+related_formalizations:
+  - id: "https://github.com/kzhang66/kzhang66.github.io/tree/fa45a5cc616ef5d317e7a691380f3e1f3716d66f/assets/Lean"
+    relationship: "builds-on"
+    note: >-
+      The original Lean 4.19 development published with the paper. The modules in Wits/ are a port of
+      its modules for Sections 2-5 to Lean 4.36.
+  - id: "https://github.com/VictorLiwentao/witsenhausen-counterexample"
+    relationship: "independent"
+    note: >-
+      Wentao Li, Inverse thresholds for Witsenhausen's counterexample. Selects a globally optimal
+      pair and characterizes all optimal pairs for all positive parameters.
+  - id: "https://github.com/jshunia/autoresearch/tree/1df2287828ac9360ef471b33c01f85a610123c25/ProofAtlas-422"
+    relationship: "independent"
+    note: >-
+      Joseph M. Shunia, Rational menus and optimal policies for Witsenhausen's counterexample.
+  - id: "https://github.com/dgaz52/witsenhausen"
+    relationship: "independent"
+    note: >-
+      David Ganz, Optimal strategies and exact costs in Witsenhausen's counterexample. Includes a
+      solver for positive rational parameters.
+  - id: "https://github.com/Aram-Valafar/witsenhausen-counterexample"
+    relationship: "independent"
+    note: >-
+      Aram Valafar, Global Optimality in Witsenhausen's Counterexample at the Canonical Benchmark.
+      Treats uniqueness, numerical values and jumps at k = 0.2 and sigma = 5.
+
+status:
+  scope: >-
+    The twenty compared theorems state Lemmas 2.1, 2.2, 3.2 and 3.3, Theorems 3.1, 3.4, 3.5, 4.1, 4.2,
+    4.3, 5.1, 5.2 and 5.4, Proposition 5.3, the selection rule of Section 3.2, the corollary to Theorem
+    3.1 and two results on fitted receivers. The parameters are arbitrary positive real numbers unless
+    a theorem restricts them, and the infima range over all Borel control laws with finite cost. The
+    numerical design and the bounds at the classical parameters in Section 6 of the paper are not part
+    of the comparison. The bounds on bit operations in Theorems 3.1 and 3.4 and Lemma 3.3 are proved for
+    rational parameters in Wits/BitConclusion.lean and are not part of the comparison either.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["GPT-6.3 Astra (OpenAI)", "earlier OpenAI GPT models", "earlier Anthropic Claude models"]
+      framework: "n/a"
+      tool_setup: >-
+        AI-assisted derivations, proofs and Lean programming for the paper and for the original Lean
+        4.19 library, directed by the human author.
+    - method: "agent"
+      models: ["GPT-6.3 Astra (OpenAI)", "Claude Opus 5.6 (Anthropic)"]
+      framework: "n/a"
+      tool_setup: >-
+        AI-assisted port of the library to Lean 4.36, which GPT-6.3 Astra began and Claude completed.
+        Claude wrote Challenge.lean, Solution.lean, the modules in Bridge/ and this metadata.
+  spend_usd: "not tracked"
+  notes: >-
+    The human author directed the work and is responsible for it. Most proof techniques in the paper
+    were developed by AI models under his direction, as the paper states.
+
+fidelity:
+  divergences: >-
+    Stage n of the Challenge is stage n + 1 of the paper. The definition construct is a hole in the
+    Challenge. Its value in the Solution is a program on rational numbers, and the theorems
+    uniform_evaluation and selection_rule specify its outputs. The Challenge states the size and the
+    outputs of the searches but not the numbers of bit operations. The constants in uniform_evaluation
+    and action_cover may depend on the given rational approximations of the parameters. Lemma 2.2 is
+    stated for optimal signals, without its remark on the receivers of other signals. Theorem 4.3 takes
+    the limits along arbitrary sequences of parameters. Theorem 5.1 allows signals that are not sorted,
+    and Theorems 5.1, 5.2 and 5.4 treat every mean square limit of asymptotically optimal signals.
+
+review:
+  status: "agent-reviewed"
+  reviewers:
+    - "Claude Opus 5.6 (Anthropic)"
+  notes: >-
+    Each compared statement was checked against the text of the paper. A script compared all 6,179
+    declarations of the ported library with their originals. The original library was rebuilt from its
+    sources on a second machine and replayed through the Lean kernel. The records are published with
+    the original development.
+
+alignment:
+  namespace: "Witsenhausen"
+  statements:
+    - {source: "Lemma 2.1", lean: "Witsenhausen.compactness", module: "Solution", status: "proved"}
+    - {source: "Lemma 2.2", lean: "Witsenhausen.branch_geometry", module: "Solution", status: "proved"}
+    - {source: "Section 5.3, effect of the signal law on the fitted receiver", lean: "Witsenhausen.receivers_separate", module: "Solution", status: "proved"}
+    - {source: "Section 5.3, effect of the signal law on the fitted receiver", lean: "Witsenhausen.receivers_may_agree_at_zero", module: "Solution", status: "proved"}
+    - {source: "Lemma 3.2", lean: "Witsenhausen.universal_comparison", module: "Solution", status: "proved"}
+    - {source: "Lemma 3.3", lean: "Witsenhausen.uniform_evaluation", module: "Solution", status: "proved"}
+    - {source: "Section 3.2, selection rule", lean: "Witsenhausen.selection_rule", module: "Solution", status: "proved"}
+    - {source: "Theorem 3.1", lean: "Witsenhausen.global_construction", module: "Solution", status: "proved"}
+    - {source: "Corollary to Theorem 3.1", lean: "Witsenhausen.all_optimal_pairs", module: "Solution", status: "proved"}
+    - {source: "Theorem 3.4", lean: "Witsenhausen.action_cover", module: "Solution", status: "proved"}
+    - {source: "Theorem 3.5", lean: "Witsenhausen.signal_test", module: "Solution", status: "proved"}
+    - {source: "Theorem 4.1", lean: "Witsenhausen.two_jumps", module: "Solution", status: "proved"}
+    - {source: "Theorem 4.1", lean: "Witsenhausen.two_discontinuities", module: "Solution", status: "proved"}
+    - {source: "Theorem 4.2", lean: "Witsenhausen.tail_jumps", module: "Solution", status: "proved"}
+    - {source: "Theorem 4.3, uniform cost", lean: "Witsenhausen.small_weight_cost", module: "Solution", status: "proved"}
+    - {source: "Theorem 4.3, asymptotic jumps", lean: "Witsenhausen.small_weight_jumps", module: "Solution", status: "proved"}
+    - {source: "Theorem 5.1", lean: "Witsenhausen.finite_levels", module: "Solution", status: "proved"}
+    - {source: "Theorem 5.2", lean: "Witsenhausen.gain_constraint", module: "Solution", status: "proved"}
+    - {source: "Proposition 5.3", lean: "Witsenhausen.affine_projection", module: "Solution", status: "proved"}
+    - {source: "Theorem 5.4", lean: "Witsenhausen.affine_pieces", module: "Solution", status: "proved"}
+
+acknowledgements: >-
+  Lean 4, Mathlib and its contributors, and the Palomar registry template.
